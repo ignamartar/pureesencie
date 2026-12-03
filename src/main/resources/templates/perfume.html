@@ -51,10 +51,20 @@
 
                         <div class="opciones">
                             <button type="button" class="opcion" th:each="p : ${perfume.presentacionesActivas}"
+                                th:data-id="${p.id}"
                                 th:data-precio="${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"
                                 th:data-tipo="${p.tipo.name() == 'DECANT'} ? 'Decant' : 'Frasco original'"
                                 th:text="${p.mililitros} + ' ml'">ml</button>
                         </div>
+                        <form th:action="@{/carrito/agregar}" method="post" class="agregar-carrito">
+                            <input type="hidden" name="presentacionId" id="presentacion-elegida"
+                                th:value="${perfume.presentacionesActivas[perfume.presentacionesActivas.size() - 1].id}">
+                            <button type="submit" class="boton boton-bloque">Agregar al carrito</button>
+                        </form>
+
+                        <p class="carrito-agregado" th:if="${agregadoAlCarrito}">
+                            ✓ Agregado al carrito · <a th:href="@{/carrito}">Ver carrito</a>
+                        </p>
                     </div>
 
                     <p class="descripcion" th:if="${perfume.descripcion != null}" th:text="${perfume.descripcion}">

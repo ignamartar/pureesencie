@@ -566,6 +566,256 @@ main {
     justify-content: center;
 }
 
+/* ===== Carrito ===== */
+.carrito-grilla {
+    display: grid;
+    gap: 32px;
+}
+
+.carrito-lineas {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid #e5e5e5;
+}
+
+.carrito-linea {
+    display: grid;
+    grid-template-columns: 72px 1fr auto;
+    grid-template-areas:
+        "imagen info     quitar"
+        "imagen cantidad subtotal";
+    gap: 10px 16px;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.carrito-imagen {
+    grid-area: imagen;
+    align-self: start;
+    width: 72px;
+    aspect-ratio: 3 / 4;
+    background: #f2f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 0.65rem;
+    color: #888;
+    text-decoration: none;
+}
+
+.carrito-imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.carrito-info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.carrito-marca {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #6b6b6b;
+}
+
+.carrito-nombre {
+    color: inherit;
+    text-decoration: none;
+}
+
+.carrito-detalle {
+    font-size: 0.85rem;
+    color: #6b6b6b;
+}
+
+.carrito-quitar-form {
+    grid-area: quitar;
+    align-self: start;
+    justify-self: end;
+}
+
+.carrito-quitar {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #6b6b6b;
+    font-size: 1rem;
+    padding: 4px;
+}
+
+.carrito-quitar:hover {
+    color: #111;
+}
+
+.carrito-cantidad {
+    grid-area: cantidad;
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    border: 1px solid #ccc;
+}
+
+.carrito-cantidad button {
+    background: none;
+    border: none;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.carrito-cantidad button:disabled {
+    color: #ccc;
+    cursor: default;
+}
+
+.carrito-cantidad span {
+    min-width: 28px;
+    text-align: center;
+}
+
+.carrito-subtotal {
+    grid-area: subtotal;
+    justify-self: end;
+    font-weight: 500;
+}
+
+.carrito-resumen {
+    border: 1px solid #e5e5e5;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.carrito-resumen h2 {
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.carrito-fila {
+    display: flex;
+    justify-content: space-between;
+}
+
+.carrito-nota {
+    font-size: 0.8rem;
+    color: #6b6b6b;
+}
+
+.carrito-seguir {
+    text-align: center;
+}
+
+.carrito-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 48px 0;
+    color: #6b6b6b;
+}
+
+.carrito-aviso {
+    background: #fdecea;
+    color: #c62828;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.boton-bloque {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+.boton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+@media (min-width: 900px) {
+    .carrito-grilla {
+        grid-template-columns: 1fr 320px;
+        align-items: start;
+    }
+}
+
+/* ===== Carrito en el header ===== */
+.header-acciones {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-carrito {
+    position: relative;
+    display: flex;
+    padding: 4px;
+    color: inherit;
+}
+
+.header-carrito svg {
+    width: 22px;
+    height: 22px;
+}
+
+.header-carrito-cantidad {
+    position: absolute;
+    top: -4px;
+    right: -8px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: #111;
+    color: #fff;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ===== Agregar al carrito (página del perfume) ===== */
+.agregar-carrito {
+    margin-top: 20px;
+}
+
+.carrito-agregado {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    font-size: 0.9rem;
+}
+
+.carrito-agregado a {
+    color: inherit;
+    font-weight: 500;
+}
+
+@media (min-width: 768px) {
+    .nav {
+        order: 1;
+        margin-left: auto;
+    }
+
+    .header-acciones {
+        order: 2;
+        margin-left: 28px;
+    }
+}
+
 /* ===== Tablet (768px o más) ===== */
 @media (min-width: 768px) {
     .menu-toggle {
@@ -653,5 +903,38 @@ main {
 
     .filtros-grilla {
         grid-template-columns: repeat(6, 1fr);
+    }
+}
+
+/* ===== Botón flotante de WhatsApp ===== */
+.whatsapp-flotante {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #25d366;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s;
+}
+
+.whatsapp-flotante:hover {
+    transform: scale(1.08);
+}
+
+.whatsapp-flotante img {
+    width: 30px;
+    height: 30px;
+    filter: brightness(0) invert(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .whatsapp-flotante {
+        transition: none;
     }
 }

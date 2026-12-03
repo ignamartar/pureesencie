@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Tu carrito - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <section class="seccion">
+                <h1 class="titulo-seccion">Tu carrito</h1>
+
+                <p class="carrito-aviso" th:if="${errorCarrito}" th:text="${errorCarrito}">Error</p>
+
+                <!-- ===== Carrito vacío ===== -->
+                <div class="carrito-vacio" th:if="${carrito.estaVacio()}">
+                    <p>Tu carrito está vacío.</p>
+                    <a th:href="@{/catalogo}" class="boton">Ver catálogo</a>
+                </div>
+
+                <!-- ===== Carrito con productos ===== -->
+                <div class="carrito-grilla" th:unless="${carrito.estaVacio()}">
+
+                    <ul class="carrito-lineas">
+                        <li class="carrito-linea" th:each="l : ${carrito.lineas()}">
+
+                            <a th:href="@{/perfume/{slug}(slug=${l.slug()})}" class="carrito-imagen">
+                                <img th:if="${l.imagen()}" th:src="@{/imagenes/{n}(n=${l.imagen()})}"
+                                    th:alt="${l.perfumeNombre()}">
+                                <span th:unless="${l.imagen()}">Sin imagen</span>
+                            </a>
+
+                            <div class="carrito-info">
+                                <span class="carrito-marca" th:text="${l.marcaNombre()}">Marca</span>
+                                <a th:href="@{/perfume/{slug}(slug=${l.slug()})}" class="carrito-nombre"
+                                    th:text="${l.perfumeNombre()}">Perfume</a>
+                                <span class="carrito-detalle"
+                                    th:text="(${l.esDecant()} ? 'Decant ' : 'Original ') + ${l.mililitros()} + ' ml'">Decant
+                                    5 ml</span>
+                                <span class="carrito-detalle"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(l.precioUnitario(), 1, 'POINT', 0, 'COMMA')} + ' c/u'">$
+                                    0 c/u</span>
+                            </div>
+
+                            <form th:action="@{/carrito/quitar}" method="post" class="carrito-quitar-form">
+                                <input type="hidden" name="presentacionId" th:value="${l.presentacionId()}">
+                                <button type="submit" class="carrito-quitar" aria-label="Quitar del carrito"
+                                    title="Quitar">✕</button>
+                            </form>
+
+                            <form th:action="@{/carrito/actualizar}" method="post" class="carrito-cantidad">
+                                <input type="hidden" name="presentacionId" th:value="${l.presentacionId()}">
+                                <button type="submit" name="cantidad" th:value="${l.cantidad() - 1}"
+                                    aria-label="Restar uno">−</button>
+                                <span th:text="${l.cantidad()}">1</span>
+                                <button type="submit" name="cantidad" th:value="${l.cantidad() + 1}"
+                                    th:disabled="${l.cantidad() >= 20}" aria-label="Sumar uno">+</button>
+                            </form>
+
+                            <strong class="carrito-subtotal"
+                                th:text="'$ ' + ${#numbers.formatDecimal(l.subtotal(), 1, 'POINT', 0, 'COMMA')}">$
+                                0</strong>
+                        </li>
+                    </ul>
+
+                    <aside class="carrito-resumen">
+                        <h2>Resumen</h2>
+                        <div class="carrito-fila">
+                            <span
+                                th:text="${carrito.cantidad()} + (${carrito.cantidad() == 1} ? ' producto' : ' productos')">2
+                                productos</span>
+                            <strong
+                                th:text="'$ ' + ${#numbers.formatDecimal(carrito.total(), 1, 'POINT', 0, 'COMMA')}">$
+                                0</strong>
+                        </div>
+                        <p class="carrito-nota">El envío y el medio de pago se eligen en el siguiente paso.</p>
+                        <button type="button" class="boton boton-bloque" disabled>Continuar con la compra</button>
+                        <a th:href="@{/catalogo}" class="limpiar carrito-seguir">Seguir comprando</a>
+                    </aside>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+
+</html>

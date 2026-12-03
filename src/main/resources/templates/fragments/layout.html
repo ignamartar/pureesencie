@@ -20,8 +20,18 @@
                 <span>PURE ESENCIE</span>
             </a>
 
-            <button type="button" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
-
+            <div class="header-acciones">
+                <a th:href="@{/carrito}" class="header-carrito"
+                    th:aria-label="${cantidadCarrito > 0} ? 'Carrito, ' + ${cantidadCarrito} + ' productos' : 'Carrito vacío'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M5 8h14l-1.2 12.1a1 1 0 0 1-1 .9H7.2a1 1 0 0 1-1-.9L5 8z" />
+                        <path d="M9 10V7a3 3 0 0 1 6 0v3" />
+                    </svg>
+                    <span class="header-carrito-cantidad" th:if="${cantidadCarrito > 0}"
+                        th:text="${cantidadCarrito}">2</span>
+                </a>
+                <button type="button" class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+            </div>
             <nav class="nav" id="menu">
                 <a th:href="@{/}">Inicio</a>
                 <a th:href="@{/catalogo}">Catálogo</a>
@@ -61,6 +71,11 @@
                     rel="noopener">WhatsApp</a>
             </p>
         </div>
+        <a th:if="${tienda?.whatsappLink != null}"
+            th:href="${tienda.whatsappLink} + '?text=' + ${#uris.escapeQueryParam('¡Hola! Te escribo desde la web de Pure Esencie')}"
+            class="whatsapp-flotante" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+            <img th:src="@{/img/whatsapp.svg}" alt="">
+        </a>
     </footer>
 
 </body>
