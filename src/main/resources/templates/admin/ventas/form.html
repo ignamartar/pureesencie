@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Registrar venta')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('ventas')}"></aside>
+
+        <main class="admin-main">
+            <a th:href="@{/admin/ventas}" class="volver">← Ventas</a>
+            <div class="admin-encabezado">
+                <h1>Registrar venta</h1>
+            </div>
+
+            <form th:action="@{/admin/ventas}" th:object="${ventaForm}" method="post">
+
+                <div class="errores" th:if="${#fields.hasAnyErrors()}">
+                    <p th:each="e : ${#fields.allErrors()}" th:text="${e}">Error</p>
+                </div>
+
+                <section class="panel">
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="fecha">Fecha</label>
+                            <input type="date" th:field="*{fecha}">
+                        </div>
+                        <div class="campo">
+                            <label for="canalId">Canal</label>
+                            <select th:field="*{canalId}">
+                                <option value="">-- Elegí --</option>
+                                <option th:each="c : ${canales}" th:value="${c.id}" th:text="${c.nombre}">Canal</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel">
+                    <h2>Productos</h2>
+                    <div class="tabla-contenedor">
+                        <table class="tabla tabla-items">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio unitario</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item, st : *{items}" class="item-fila">
+                                    <td>
+                                        <select th:field="*{items[__${st.index}__].presentacionId}"
+                                            class="item-presentacion" aria-label="Producto">
+                                            <option value="">-- Elegí --</option>
+                                            <optgroup th:each="p : ${perfumes}"
+                                                th:unless="${#lists.isEmpty(p.presentaciones)}"
+                                                th:label="${p.nombre} + ' (' + ${p.marca.nombre} + ')'">
+                                                <option th:each="pr : ${p.presentaciones}" th:value="${pr.id}"
+                                                    th:attr="data-precio=${pr.precio}"
+                                                    th:text="${p.nombre} + ' · ' + ${p.marca.nombre} + ' – ' + ${pr.tipo} + ' ' + ${pr.mililitros} + ' ml' + (${pr.activo} ? '' : ' (oculta)')">
+                                                    Presentación</option>
+                                            </optgroup>
+                                        </select>
+                                    </td>
+                                    <td data-etiqueta="Cantidad">
+                                        <input type="number" min="1" th:field="*{items[__${st.index}__].cantidad}"
+                                            class="item-cantidad input-chico" aria-label="Cantidad">
+                                    </td>
+                                    <td data-etiqueta="Precio unitario">
+                                        $ <input type="number" min="0" step="0.01"
+                                            th:field="*{items[__${st.index}__].precioUnitario}"
+                                            class="item-precio input-chico" aria-label="Precio unitario">
+                                    </td>
+                                    <td>
+                                        <button type="button" class="quitar-item btn btn-sec btn-chico"
+                                            aria-label="Quitar producto">✕</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p style="margin-top:12px">
+                        <button type="button" id="agregar-item" class="btn btn-sec">+ Agregar otro producto</button>
+                    </p>
+                </section>
+
+                <section class="panel">
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="comision">Comisión (si corresponde, ej: barberías)</label>
+                            <input type="number" min="0" step="0.01" th:field="*{comision}">
+                        </div>
+                        <div class="campo">
+                            <label for="nota">Nota (opcional)</label>
+                            <input type="text" th:field="*{nota}" placeholder="Ej: Barbería Don Pepe">
+                        </div>
+                    </div>
+
+                    <p class="total" style="margin-top:20px">Total: <strong id="total">$ 0</strong></p>
+
+                    <div class="form-acciones">
+                        <button type="submit" class="btn">Registrar venta</button>
+                        <a th:href="@{/admin/ventas}" class="btn btn-sec">Cancelar</a>
+                    </div>
+                </section>
+            </form>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2/dist/css/tom-select.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2/dist/js/tom-select.complete.min.js"></script>
+    <script th:src="@{/js/venta.js}"></script>
+</body>
+
+</html>

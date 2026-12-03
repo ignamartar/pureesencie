@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Bancos para pagar')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('bancos')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Bancos para pagar</h1>
+                    <p class="subtitulo">Al pagar por transferencia, el cliente elige su banco y va directo a su
+                        e-banking.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar banco</h2>
+                <form th:action="@{/admin/bancos}" th:object="${banco}" method="post">
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" th:field="*{nombre}" placeholder="Ej: BROU">
+                            <span class="error" th:if="${#fields.hasErrors('nombre')}"
+                                th:errors="*{nombre}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="link">Link al e-banking</label>
+                            <input type="text" th:field="*{link}" placeholder="https://..." inputmode="url">
+                            <span class="error" th:if="${#fields.hasErrors('link')}" th:errors="*{link}">Error</span>
+                        </div>
+                    </div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn">Agregar banco</button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(bancos)}">
+                    <thead>
+                        <tr>
+                            <th>Banco</th>
+                            <th>Link</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${bancos}">
+                            <td><strong th:text="${b.nombre}">BROU</strong></td>
+                            <td>
+                                <a th:href="${b.link}" target="_blank" rel="noopener" class="campo-ayuda"
+                                    th:text="'Probar link ↗'">Probar link ↗</a>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/bancos/{id}/cambiar-estado(id=${b.id})}" method="post"
+                                    class="inline">
+                                    <button type="submit" class="badge"
+                                        th:classappend="${b.activo} ? 'badge-ok' : 'badge-off'"
+                                        th:text="${b.activo} ? 'Activo' : 'Inactivo'">Activo</button>
+                                </form>
+                            </td>
+                            <td class="numero">
+                                <form th:action="@{/admin/bancos/{id}/eliminar(id=${b.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar este banco?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(bancos)}">Todavía no hay bancos cargados.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

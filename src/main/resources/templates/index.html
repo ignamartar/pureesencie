@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Pure Esencie - Perfumes y decants')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <!-- ===== Banner ===== -->
+    <section class="hero">
+        <div class="contenedor">
+            <p class="hero-sub">Perfumes originales y decants</p>
+            <h1 class="hero-titulo">Encontrá tu próxima fragancia</h1>
+            <p class="hero-texto">Probá antes de comprar el frasco completo.</p>
+            <a th:href="@{/catalogo}" class="boton">Ver catálogo</a>
+        </div>
+    </section>
+
+    <main>
+        <div class="contenedor">
+
+            <!-- ===== Qué es un decant ===== -->
+            <section class="seccion decant">
+                <h2 class="titulo-seccion">¿Qué es un decant?</h2>
+                <div class="decant-pasos">
+                    <div class="decant-paso">
+                        <span class="decant-numero">01</span>
+                        <h3>Perfume original</h3>
+                        <p>Tomamos el perfume directamente de su frasco original.</p>
+                    </div>
+                    <div class="decant-paso">
+                        <span class="decant-numero">02</span>
+                        <h3>En formato chico</h3>
+                        <p>Lo pasamos a un frasco más pequeño: 2, 5, 10 o 30 ml.</p>
+                    </div>
+                    <div class="decant-paso">
+                        <span class="decant-numero">03</span>
+                        <h3>Probalo sin gastar de más</h3>
+                        <p>Conocé cómo evoluciona en tu piel antes de comprar el frasco completo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Destacados ===== -->
+            <section class="seccion" th:unless="${#lists.isEmpty(destacados)}">
+                <h2 class="titulo-seccion">Destacados</h2>
+                <div class="grilla">
+                    <th:block th:each="perfume : ${destacados}">
+                        <a th:replace="~{fragments/tarjeta :: tarjeta(${perfume})}"></a>
+                    </th:block>
+                </div>
+            </section>
+
+            <!-- ===== Últimos ingresos ===== -->
+            <section class="seccion ultimos" th:unless="${#lists.isEmpty(ultimos)}">
+                <h2 class="titulo-seccion">Últimos ingresos</h2>
+                <div class="grilla">
+                    <th:block th:each="perfume : ${ultimos}">
+                        <a th:replace="~{fragments/tarjeta :: tarjeta(${perfume})}"></a>
+                    </th:block>
+                </div>
+                <div class="ver-mas">
+                    <a th:href="@{/catalogo}" class="limpiar">Ver todo el catálogo</a>
+                </div>
+            </section>
+
+            <!-- ===== Explorá por ===== -->
+            <section class="seccion">
+                <h2 class="titulo-seccion">Explorá por</h2>
+                <div class="categorias">
+                    <a th:href="@{/catalogo(genero='HOMBRE')}" class="categoria">Hombre</a>
+                    <a th:href="@{/catalogo(genero='MUJER')}" class="categoria">Mujer</a>
+                    <a th:href="@{/catalogo(genero='UNISEX')}" class="categoria">Unisex</a>
+                    <a th:href="@{/catalogo(tipo='NICHO')}" class="categoria">Nicho</a>
+                    <a th:href="@{/catalogo(tipo='ARABE')}" class="categoria">Árabes</a>
+                    <a th:href="@{/catalogo(tipo='DISENADOR')}" class="categoria">Diseñador</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+
+</html>

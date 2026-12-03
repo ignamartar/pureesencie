@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head(${perfume.nombre} + ' - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <a th:href="@{/}" class="volver">← Volver</a>
+
+            <div class="producto">
+                <!-- Columna izquierda: imágenes -->
+                <div>
+                    <div th:unless="${#lists.isEmpty(perfume.imagenes)}">
+                        <img id="imagen-principal" class="galeria-principal"
+                            th:src="@{/imagenes/{n}(n=${perfume.imagenPrincipal.nombreArchivo})}"
+                            th:alt="${perfume.nombre}">
+                        <div class="miniaturas" th:if="${perfume.imagenes.size() > 1}">
+                            <img th:each="img, estado : ${perfume.imagenes}" class="miniatura"
+                                th:classappend="${estado.first} ? 'activa'"
+                                th:src="@{/imagenes/{n}(n=${img.nombreArchivo})}" th:alt="${perfume.nombre}">
+                        </div>
+                    </div>
+                    <div th:if="${#lists.isEmpty(perfume.imagenes)}" class="tarjeta-imagen">
+                        <span>Sin imagen</span>
+                    </div>
+                </div>
+
+                <!-- Columna derecha: datos -->
+                <div class="producto-info">
+                    <p class="producto-marca" th:text="${perfume.marca.nombre}">Marca</p>
+                    <h1 class="producto-nombre" th:text="${perfume.nombre}">Nombre</h1>
+                    <p class="producto-etiquetas"
+                        th:text="${perfume.genero.etiqueta} + ' · ' + ${perfume.tipo.etiqueta}">Hombre · Nicho</p>
+                    <p class="producto-etiquetas" th:unless="${#lists.isEmpty(perfume.estacionesOrdenadas)}">
+                        Ideal para:
+                        <span th:each="e, estado : ${perfume.estacionesOrdenadas}"
+                            th:text="${e.etiqueta} + (${estado.last} ? '' : ', ')">Verano</span>
+                    </p>
+
+                    <div th:if="${#lists.isEmpty(perfume.presentacionesActivas)}">
+                        <p class="tipo">Este perfume no tiene presentaciones disponibles.</p>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(perfume.presentacionesActivas)}">
+                        <p id="precio" class="precio">$ -</p>
+                        <p id="tipo" class="tipo"></p>
+
+                        <div class="opciones">
+                            <button type="button" class="opcion" th:each="p : ${perfume.presentacionesActivas}"
+                                th:data-precio="${#numbers.formatDecimal(p.precio, 1, 'POINT', 0, 'COMMA')}"
+                                th:data-tipo="${p.tipo.name() == 'DECANT'} ? 'Decant' : 'Frasco original'"
+                                th:text="${p.mililitros} + ' ml'">ml</button>
+                        </div>
+                    </div>
+
+                    <p class="descripcion" th:if="${perfume.descripcion != null}" th:text="${perfume.descripcion}">
+                        Descripción</p>
+                    <div class="piramide" th:unless="${#lists.isEmpty(perfume.notas)}">
+                        <h3 class="piramide-titulo">Notas olfativas</h3>
+
+                        <p th:unless="${#lists.isEmpty(perfume.notasSalida)}">
+                            <span class="piramide-capa">Salida</span>
+                            <span th:each="n, e : ${perfume.notasSalida}"
+                                th:text="${n.nombre} + (${e.last} ? '' : ', ')">Nota</span>
+                        </p>
+                        <p th:unless="${#lists.isEmpty(perfume.notasCorazon)}">
+                            <span class="piramide-capa">Corazón</span>
+                            <span th:each="n, e : ${perfume.notasCorazon}"
+                                th:text="${n.nombre} + (${e.last} ? '' : ', ')">Nota</span>
+                        </p>
+                        <p th:unless="${#lists.isEmpty(perfume.notasFondo)}">
+                            <span class="piramide-capa">Fondo</span>
+                            <span th:each="n, e : ${perfume.notasFondo}"
+                                th:text="${n.nombre} + (${e.last} ? '' : ', ')">Nota</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <script th:src="@{/js/perfume.js}"></script>
+</body>
+
+</html>

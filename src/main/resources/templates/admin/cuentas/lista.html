@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Cuentas bancarias')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('cuentas')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Cuentas bancarias</h1>
+                    <p class="subtitulo">Las cuentas activas se muestran a los clientes que pagan por transferencia.</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar cuenta</h2>
+                <form th:action="@{/admin/cuentas}" th:object="${cuenta}" method="post">
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="banco">Banco</label>
+                            <input type="text" th:field="*{banco}" placeholder="Ej: BROU">
+                            <span class="error" th:if="${#fields.hasErrors('banco')}" th:errors="*{banco}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="titular">Titular</label>
+                            <input type="text" th:field="*{titular}">
+                            <span class="error" th:if="${#fields.hasErrors('titular')}"
+                                th:errors="*{titular}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="tipo">Tipo de cuenta</label>
+                            <select th:field="*{tipo}">
+                                <option value="">-- Elegí --</option>
+                                <option th:each="t : ${tiposCuenta}" th:value="${t}" th:text="${t.etiqueta}">Tipo
+                                </option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="moneda">Moneda</label>
+                            <select th:field="*{moneda}">
+                                <option value="">-- Elegí --</option>
+                                <option th:each="m : ${monedas}" th:value="${m}" th:text="${m.etiqueta}">Moneda</option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('moneda')}"
+                                th:errors="*{moneda}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="numero">Número de cuenta</label>
+                            <input type="text" th:field="*{numero}">
+                            <span class="error" th:if="${#fields.hasErrors('numero')}"
+                                th:errors="*{numero}">Error</span>
+                        </div>
+                    </div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn">Agregar cuenta</button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(cuentas)}">
+                    <thead>
+                        <tr>
+                            <th>Banco</th>
+                            <th>Titular</th>
+                            <th>Cuenta</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${cuentas}">
+                            <td>
+                                <strong th:text="${c.banco}">BROU</strong>
+                                <a th:if="${c.linkEbanking != null}" th:href="${c.linkEbanking}" target="_blank"
+                                    rel="noopener" class="campo-ayuda">e-banking ↗</a>
+                            </td>
+                            <td th:text="${c.titular}">Titular</td>
+                            <td>
+                                <div th:text="${c.numero}">000000</div>
+                                <div class="subtitulo" th:text="${c.tipo.etiqueta} + ' · ' + ${c.moneda.etiqueta}">Caja
+                                    de ahorro · Pesos</div>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/cuentas/{id}/cambiar-estado(id=${c.id})}" method="post"
+                                    class="inline">
+                                    <button type="submit" class="badge"
+                                        th:classappend="${c.activa} ? 'badge-ok' : 'badge-off'"
+                                        th:text="${c.activa} ? 'Activa' : 'Inactiva'"
+                                        th:title="${c.activa} ? 'Tocar para desactivar' : 'Tocar para activar'">Activa</button>
+                                </form>
+                            </td>
+                            <td class="numero">
+                                <form th:action="@{/admin/cuentas/{id}/eliminar(id=${c.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar esta cuenta?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(cuentas)}">Todavía no hay cuentas cargadas.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

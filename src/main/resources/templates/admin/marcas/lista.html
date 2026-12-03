@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Marcas')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('marcas')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Marcas</h1>
+                    <p class="subtitulo" th:text="${marcas.size()} + ' marcas'">0 marcas</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar marca</h2>
+                <form th:action="@{/admin/marcas}" th:object="${marca}" method="post">
+                    <div class="acciones">
+                        <input type="text" th:field="*{nombre}" class="input-texto" placeholder="Ej: Lattafa"
+                            aria-label="Nombre de la marca">
+                        <select th:field="*{tipo}" aria-label="Tipo de la marca">
+                            <option value="">-- Tipo --</option>
+                            <option th:each="t : ${tiposPerfume}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                        </select>
+                        <button type="submit" class="btn">Agregar</button>
+                    </div>
+                    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                    <p class="subtitulo" style="font-size:0.8rem; margin-top:6px">
+                        El tipo se completa solo al crear un perfume de esta marca. Se puede cambiar en cada perfume.
+                    </p>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(marcas)}">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Tipo</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="m : ${marcas}">
+                            <td th:text="${m.nombre}">Marca</td>
+                            <td>
+                                <form th:action="@{/admin/marcas/{id}/tipo(id=${m.id})}" method="post">
+                                    <select name="tipo" class="select-chico" aria-label="Tipo de la marca"
+                                        onchange="this.form.submit()">
+                                        <option value="" th:selected="${m.tipo == null}">Sin tipo</option>
+                                        <option th:each="t : ${tiposPerfume}" th:value="${t}" th:text="${t.etiqueta}"
+                                            th:selected="${m.tipo == t}">Tipo</option>
+                                    </select>
+                                </form>
+                            </td>
+                            <td class="numero">
+                                <form th:action="@{/admin/marcas/{id}/eliminar(id=${m.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar esta marca?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(marcas)}">Todavía no hay marcas.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

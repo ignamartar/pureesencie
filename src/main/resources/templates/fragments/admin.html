@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' · Admin Pure Esencie'">Admin</title>
+    <link rel="icon" th:href="@{/favicon.ico(v=2)}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <script th:src="@{/js/admin.js}" defer></script>
+</head>
+
+<body>
+
+    <!-- ===== Barra lateral ===== -->
+    <aside th:fragment="sidebar(activo)" class="admin-sidebar">
+        <div class="admin-sidebar-top">
+            <a th:href="@{/admin/perfumes}" class="admin-logo">
+                <img th:src="@{/img/logo.png}" alt="">
+                <span>Pure Esencie</span>
+            </a>
+            <button type="button" class="admin-menu-toggle" aria-label="Abrir menú" aria-expanded="false"
+                aria-controls="admin-nav">☰</button>
+        </div>
+
+        <nav class="admin-nav" id="admin-nav">
+            <p class="admin-nav-grupo">Tienda</p>
+            <a th:href="@{/admin/perfumes}" th:classappend="${activo == 'perfumes'} ? 'activo'">Perfumes</a>
+            <a th:href="@{/admin/marcas}" th:classappend="${activo == 'marcas'} ? 'activo'">Marcas</a>
+            <a th:href="@{/admin/notas}" th:classappend="${activo == 'notas'} ? 'activo'">Notas olfativas</a>
+
+            <p class="admin-nav-grupo">Ventas</p>
+            <a th:href="@{/admin/ventas}" th:classappend="${activo == 'ventas'} ? 'activo'">Ventas</a>
+            <a th:href="@{/admin/gastos}" th:classappend="${activo == 'gastos'} ? 'activo'">Gastos</a>
+            <a th:href="@{/admin/finanzas}" th:classappend="${activo == 'finanzas'} ? 'activo'">Finanzas</a>
+
+            <p class="admin-nav-grupo">Configuración</p>
+            <a th:href="@{/admin/configuracion}" th:classappend="${activo == 'configuracion'} ? 'activo'">Datos de la
+                tienda</a>
+            <a th:href="@{/admin/cuentas}" th:classappend="${activo == 'cuentas'} ? 'activo'">Cuentas bancarias</a>
+            <a th:href="@{/admin/bancos}" th:classappend="${activo == 'bancos'} ? 'activo'">Bancos para pagar</a>
+            <a th:href="@{/admin/canales}" th:classappend="${activo == 'canales'} ? 'activo'">Canales de venta</a>
+            <a th:href="@{/admin/categorias-gasto}" th:classappend="${activo == 'categorias'} ? 'activo'">Categorías de
+                gasto</a>
+            <a th:href="@{/admin/usuarios}" th:if="${esPropietario}"
+                th:classappend="${activo == 'usuarios'} ? 'activo'">Usuarios</a>
+            <div class="admin-nav-pie">
+                <a th:href="@{/admin/cuenta}" th:classappend="${activo == 'cuenta'} ? 'activo'">Mi cuenta</a>
+                <a th:href="@{/}" target="_blank" rel="noopener">Ver tienda ↗</a>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="admin-salir">Cerrar sesión</button>
+                </form>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- ===== Mensajes flotantes ===== -->
+    <div th:fragment="mensajes" class="toasts" aria-live="polite">
+        <div th:if="${exito}" class="toast toast-exito" role="status">
+            <span th:text="${exito}">Éxito</span>
+            <button type="button" class="toast-cerrar" aria-label="Cerrar">✕</button>
+        </div>
+        <div th:if="${errorEliminar}" class="toast toast-error" role="alert">
+            <span th:text="${errorEliminar}">Error</span>
+            <button type="button" class="toast-cerrar" aria-label="Cerrar">✕</button>
+        </div>
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+    <a th:fragment="tarjeta(perfume)" th:href="@{/perfume/{slug}(slug=${perfume.slug})}" class="tarjeta">
+        <div class="tarjeta-imagen">
+            <img th:if="${perfume.imagenPrincipal != null}"
+                th:src="@{/imagenes/{n}(n=${perfume.imagenPrincipal.nombreArchivo})}" th:alt="${perfume.nombre}">
+            <span th:unless="${perfume.imagenPrincipal != null}">Sin imagen</span>
+        </div>
+        <p class="tarjeta-marca" th:text="${perfume.marca.nombre}">Marca</p>
+        <p class="tarjeta-nombre" th:text="${perfume.nombre}">Nombre</p>
+        <p class="tarjeta-precio" th:if="${perfume.precioDesde != null}"
+            th:text="'Desde $ ' + ${#numbers.formatDecimal(perfume.precioDesde, 1, 'POINT', 0, 'COMMA')}">Desde $ 0</p>
+    </a>
+
+</body>
+
+</html>

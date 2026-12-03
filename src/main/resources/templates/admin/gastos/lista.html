@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Gastos')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('gastos')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <h1>Gastos</h1>
+            </div>
+
+            <section class="panel">
+                <h2>Registrar gasto</h2>
+                <form th:action="@{/admin/gastos}" th:object="${gasto}" method="post">
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="fecha">Fecha</label>
+                            <input type="date" th:field="*{fecha}">
+                            <span class="error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="categoria">Categoría
+                                <a th:href="@{/admin/categorias-gasto}" class="campo-ayuda">Administrar</a>
+                            </label>
+                            <select th:field="*{categoria}">
+                                <option value="">-- Elegí --</option>
+                                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}">Categoría
+                                </option>
+                            </select>
+                            <span class="error" th:if="${#fields.hasErrors('categoria')}"
+                                th:errors="*{categoria}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="descripcion">Descripción (opcional)</label>
+                            <input type="text" th:field="*{descripcion}" placeholder="Ej: 200 frascos de 5 ml">
+                            <span class="error" th:if="${#fields.hasErrors('descripcion')}"
+                                th:errors="*{descripcion}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="monto">Monto ($)</label>
+                            <input type="number" th:field="*{monto}" min="0" step="0.01">
+                            <span class="error" th:if="${#fields.hasErrors('monto')}" th:errors="*{monto}">Error</span>
+                        </div>
+                    </div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn">Registrar gasto</button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(gastos)}">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Categoría</th>
+                            <th>Descripción</th>
+                            <th class="numero">Monto</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="g : ${gastos}">
+                            <td th:text="${#temporals.format(g.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="${g.categoria.nombre}">Categoría</td>
+                            <td class="subtitulo" th:text="${g.descripcion}">Descripción</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(g.monto, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                            <td class="numero">
+                                <form th:action="@{/admin/gastos/{id}/eliminar(id=${g.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar este gasto?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(gastos)}">Todavía no hay gastos registrados.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

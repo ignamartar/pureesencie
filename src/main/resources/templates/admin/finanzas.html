@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Finanzas')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('finanzas')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <h1>Finanzas</h1>
+
+                <div class="finanzas-controles">
+                    <!-- ===== Vista: Mes / Año / Todo ===== -->
+                    <div class="vistas" role="group" aria-label="Período">
+                        <a th:href="@{/admin/finanzas(vista='mes')}" class="btn btn-chico"
+                            th:classappend="${periodo.esMes()} ? '' : 'btn-sec'">Mes</a>
+                        <a th:href="@{/admin/finanzas(vista='anio')}" class="btn btn-chico"
+                            th:classappend="${periodo.esAnio()} ? '' : 'btn-sec'">Año</a>
+                        <a th:href="@{/admin/finanzas(vista='todo')}" class="btn btn-chico"
+                            th:classappend="${periodo.esTodo()} ? '' : 'btn-sec'">Todo</a>
+                    </div>
+
+                    <!-- ===== Navegación ← → ===== -->
+                    <div class="selector-mes">
+                        <th:block th:if="${periodo.esMes()}">
+                            <a th:href="@{/admin/finanzas(vista='mes', mes=${periodo.mes().minusMonths(1)})}"
+                                class="btn btn-sec btn-chico" aria-label="Mes anterior">←</a>
+                        </th:block>
+                        <th:block th:if="${periodo.esAnio() and periodo.anio() > primerAnio}">
+                            <a th:href="@{/admin/finanzas(vista='anio', anio=${periodo.anio() - 1})}"
+                                class="btn btn-sec btn-chico" aria-label="Año anterior">←</a>
+                        </th:block>
+
+                        <strong th:text="${periodo.etiqueta()}">Noviembre 2026</strong>
+
+                        <th:block th:if="${periodo.esMes() and !periodo.esActual()}">
+                            <a th:href="@{/admin/finanzas(vista='mes', mes=${periodo.mes().plusMonths(1)})}"
+                                class="btn btn-sec btn-chico" aria-label="Mes siguiente">→</a>
+                        </th:block>
+                        <th:block th:if="${periodo.esAnio() and !periodo.esActual()}">
+                            <a th:href="@{/admin/finanzas(vista='anio', anio=${periodo.anio() + 1})}"
+                                class="btn btn-sec btn-chico" aria-label="Año siguiente">→</a>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== Números principales ===== -->
+            <div class="tarjetas">
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">Ingresos</div>
+                    <div class="tarjeta-valor"
+                        th:text="'$ ' + ${#numbers.formatDecimal(resumen.ingresos(), 1, 'POINT', 0, 'COMMA')}">$ 0</div>
+                    <div class="tarjeta-detalle">Ventas menos comisiones</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">Gastos</div>
+                    <div class="tarjeta-valor"
+                        th:text="'$ ' + ${#numbers.formatDecimal(resumen.gastos(), 1, 'POINT', 0, 'COMMA')}">$ 0</div>
+                    <div class="tarjeta-detalle">Compras e insumos</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">Balance</div>
+                    <div class="tarjeta-valor"
+                        th:text="'$ ' + ${#numbers.formatDecimal(resumen.balance(), 1, 'POINT', 0, 'COMMA')}">$ 0</div>
+                    <div class="tarjeta-detalle"
+                        th:text="${resumen.balance().signum() >= 0} ? '▲ Positivo' : '▼ Negativo'">▲ Positivo</div>
+                </div>
+                <div class="tarjeta">
+                    <div class="tarjeta-titulo">Ventas</div>
+                    <div class="tarjeta-valor" th:text="${resumen.cantidadVentas()}">0</div>
+                    <div class="tarjeta-detalle"
+                        th:text="'Ticket promedio: $ ' + ${#numbers.formatDecimal(resumen.ticketPromedio(), 1, 'POINT', 0, 'COMMA')}">
+                        Ticket promedio</div>
+                </div>
+            </div>
+
+            <!-- ===== Gráfico ===== -->
+            <section class="panel">
+                <h2 th:text="${periodo.tituloGrafico()}">Últimos 12 meses</h2>
+                <div class="grafico-contenedor">
+                    <canvas id="grafico" role="img"
+                        th:aria-label="'Ingresos y gastos: ' + ${periodo.tituloGrafico()}"></canvas>
+                </div>
+                <details>
+                    <summary>Ver como tabla</summary>
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th th:text="${periodo.esTodo()} ? 'Año' : 'Mes'">Mes</th>
+                                <th class="numero">Ingresos</th>
+                                <th class="numero">Gastos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="etiqueta, st : ${etiquetas}">
+                                <td th:text="${etiqueta}">nov. 26</td>
+                                <td class="numero"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(serieIngresos[st.index], 1, 'POINT', 0, 'COMMA')}">
+                                    $ 0</td>
+                                <td class="numero"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(serieGastos[st.index], 1, 'POINT', 0, 'COMMA')}">
+                                    $ 0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </details>
+            </section>
+
+            <!-- ===== Tablas del período ===== -->
+            <div class="grilla-paneles">
+                <section class="panel">
+                    <h2>Ventas por canal</h2>
+                    <p class="subtitulo" th:if="${#lists.isEmpty(porCanal)}">Sin ventas en este período.</p>
+                    <table class="tabla" th:unless="${#lists.isEmpty(porCanal)}">
+                        <thead>
+                            <tr>
+                                <th>Canal</th>
+                                <th class="numero">Ventas</th>
+                                <th class="numero">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${porCanal}">
+                                <td th:text="${c.nombre()}">Canal</td>
+                                <td class="numero" th:text="${c.cantidad()}">0</td>
+                                <td class="numero"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(c.total(), 1, 'POINT', 0, 'COMMA')}">$ 0
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="panel">
+                    <h2>Más vendidos</h2>
+                    <p class="subtitulo" th:if="${#lists.isEmpty(masVendidos)}">Sin ventas en este período.</p>
+                    <table class="tabla" th:unless="${#lists.isEmpty(masVendidos)}">
+                        <thead>
+                            <tr>
+                                <th>Perfume</th>
+                                <th class="numero">Unid.</th>
+                                <th class="numero">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${masVendidos}">
+                                <td th:text="${p.nombre()}">Perfume</td>
+                                <td class="numero" th:text="${p.cantidad()}">0</td>
+                                <td class="numero"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(p.total(), 1, 'POINT', 0, 'COMMA')}">$ 0
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="panel">
+                    <h2>Gastos por categoría</h2>
+                    <p class="subtitulo" th:if="${#lists.isEmpty(porCategoria)}">Sin gastos en este período.</p>
+                    <table class="tabla" th:unless="${#lists.isEmpty(porCategoria)}">
+                        <thead>
+                            <tr>
+                                <th>Categoría</th>
+                                <th class="numero">Reg.</th>
+                                <th class="numero">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="g : ${porCategoria}">
+                                <td th:text="${g.nombre()}">Categoría</td>
+                                <td class="numero" th:text="${g.cantidad()}">0</td>
+                                <td class="numero"
+                                    th:text="'$ ' + ${#numbers.formatDecimal(g.total(), 1, 'POINT', 0, 'COMMA')}">$ 0
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        const etiquetas = /*[[${etiquetas}]]*/[];
+        const ingresos = /*[[${serieIngresos}]]*/[];
+        const gastos = /*[[${serieGastos}]]*/[];
+
+        const estilos = getComputedStyle(document.documentElement);
+        const formatoPesos = valor => '$ ' + Number(valor).toLocaleString('es-UY', { maximumFractionDigits: 0 });
+
+        new Chart(document.getElementById('grafico'), {
+            type: 'bar',
+            data: {
+                labels: etiquetas,
+                datasets: [
+                    { label: 'Ingresos', data: ingresos, backgroundColor: estilos.getPropertyValue('--serie-1').trim(), borderRadius: 4, maxBarThickness: 48 },
+                    { label: 'Gastos', data: gastos, backgroundColor: estilos.getPropertyValue('--serie-2').trim(), borderRadius: 4, maxBarThickness: 48 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top', align: 'start' },
+                    tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + formatoPesos(ctx.parsed.y) } }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, suggestedMax: 1000, ticks: { precision: 0, callback: formatoPesos } }
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

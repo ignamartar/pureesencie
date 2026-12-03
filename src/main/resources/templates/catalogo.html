@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Catálogo - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <h1 class="titulo-seccion">Catálogo</h1>
+
+            <form th:action="@{/catalogo}" th:object="${filtro}" method="get" class="filtros">
+
+                <input type="search" th:field="*{q}" placeholder="Buscar por nombre o marca" class="filtro-buscar">
+
+                <details class="filtros-detalle">
+                    <summary>Filtros</summary>
+
+                    <div class="filtros-grilla">
+                        <label>Género
+                            <select th:field="*{genero}">
+                                <option value="">Todos</option>
+                                <option th:each="g : ${generos}" th:value="${g}" th:text="${g.etiqueta}">Género</option>
+                            </select>
+                        </label>
+
+                        <label>Tipo
+                            <select th:field="*{tipo}">
+                                <option value="">Todos</option>
+                                <option th:each="t : ${tiposPerfume}" th:value="${t}" th:text="${t.etiqueta}">Tipo
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>Marca
+                            <select th:field="*{marcaId}">
+                                <option value="">Todas</option>
+                                <option th:each="m : ${marcas}" th:value="${m.id}" th:text="${m.nombre}">Marca</option>
+                            </select>
+                        </label>
+
+                        <label>Estación
+                            <select th:field="*{estacion}">
+                                <option value="">Todas</option>
+                                <option th:each="e : ${estaciones}" th:value="${e}" th:text="${e.etiqueta}">Estación
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>Nota
+                            <select th:field="*{notaId}">
+                                <option value="">Todas</option>
+                                <option th:each="n : ${notas}" th:value="${n.id}" th:text="${n.nombre}">Nota</option>
+                            </select>
+                        </label>
+
+                        <label>Ordenar
+                            <select th:field="*{orden}">
+                                <option value="nuevos">Más nuevos</option>
+                                <option value="precio-asc">Menor precio</option>
+                                <option value="precio-desc">Mayor precio</option>
+                                <option value="nombre">Nombre A-Z</option>
+                            </select>
+                        </label>
+                    </div>
+                </details>
+
+                <div class="filtros-acciones">
+                    <button type="submit" class="boton">Aplicar</button>
+                    <a th:href="@{/catalogo}" class="limpiar">Limpiar filtros</a>
+                </div>
+            </form>
+
+            <p class="resultados" th:text="${perfumes.size()} + (${perfumes.size() == 1} ? ' perfume' : ' perfumes')">0
+                perfumes</p>
+
+            <div class="grilla" th:unless="${#lists.isEmpty(perfumes)}">
+                <th:block th:each="perfume : ${perfumes}">
+                    <a th:replace="~{fragments/tarjeta :: tarjeta(${perfume})}"></a>
+                </th:block>
+            </div>
+
+            <p class="sin-resultados" th:if="${#lists.isEmpty(perfumes)}">
+                No encontramos perfumes con esos filtros.
+            </p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+
+</html>

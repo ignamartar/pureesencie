@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Canales de venta')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('canales')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Canales de venta</h1>
+                    <p class="subtitulo">Por dónde se vende: WhatsApp, Instagram, barberías…</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar canal</h2>
+                <form th:action="@{/admin/canales}" th:object="${canal}" method="post">
+                    <div class="acciones">
+                        <input type="text" th:field="*{nombre}" class="input-texto" placeholder="Ej: Mercado Libre"
+                            aria-label="Nombre del canal">
+                        <button type="submit" class="btn">Agregar</button>
+                    </div>
+                    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${canales}">
+                            <td th:text="${c.nombre}">Canal</td>
+                            <td class="numero">
+                                <form th:unless="${c.sistema}" th:action="@{/admin/canales/{id}/eliminar(id=${c.id})}"
+                                    method="post" class="inline" onsubmit="return confirm('¿Eliminar este canal?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                                <span th:if="${c.sistema}" class="badge badge-off">Del sistema</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Nueva contraseña')}"></head>
+
+<body>
+    <main class="login-pagina">
+        <div class="login-caja">
+            <div class="login-logo">
+                <img th:src="@{/img/logo.png}" alt="">
+                <span>Pure Esencie</span>
+            </div>
+            <p class="login-subtitulo">Elegí una nueva contraseña</p>
+
+            <p class="login-aviso error" th:if="${tokenInvalido}">
+                Este link no es válido o ya venció.
+                <a th:href="@{/admin/recuperar}">Pedí uno nuevo</a>.
+            </p>
+
+            <form th:unless="${tokenInvalido}" th:action="@{/admin/restablecer}" th:object="${form}" method="post">
+                <input type="hidden" th:field="*{token}">
+                <div class="campo">
+                    <label for="nueva">Nueva contraseña (mínimo 8 caracteres)</label>
+                    <input type="password" th:field="*{nueva}" autocomplete="new-password" autofocus>
+                    <span class="error" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}">Error</span>
+                </div>
+                <div class="campo" style="margin-top:14px">
+                    <label for="repetir">Repetir nueva contraseña</label>
+                    <input type="password" th:field="*{repetir}" autocomplete="new-password">
+                    <span class="error" th:if="${#fields.hasErrors('repetir')}" th:errors="*{repetir}">Error</span>
+                </div>
+                <div class="form-acciones">
+                    <button type="submit" class="btn btn-bloque">Guardar contraseña</button>
+                </div>
+            </form>
+
+            <a th:href="@{/admin/login}" class="login-link">← Volver al login</a>
+        </div>
+    </main>
+</body>
+
+</html>

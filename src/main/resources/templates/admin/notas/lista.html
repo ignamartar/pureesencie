@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Notas olfativas')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('notas')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Notas olfativas</h1>
+                    <p class="subtitulo" th:text="${notas.size()} + ' notas'">0 notas</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar nota</h2>
+                <form th:action="@{/admin/notas}" th:object="${nota}" method="post">
+                    <div class="acciones">
+                        <input type="text" th:field="*{nombre}" class="input-texto" placeholder="Ej: Vainilla"
+                            aria-label="Nombre de la nota">
+                        <button type="submit" class="btn">Agregar</button>
+                    </div>
+                    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(notas)}">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="n : ${notas}">
+                            <td th:text="${n.nombre}">Nota</td>
+                            <td class="numero">
+                                <form th:action="@{/admin/notas/{id}/eliminar(id=${n.id})}" method="post" class="inline"
+                                    onsubmit="return confirm('¿Eliminar esta nota?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(notas)}">Todavía no hay notas.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

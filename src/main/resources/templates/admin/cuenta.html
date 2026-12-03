@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Mi cuenta')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('cuenta')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Mi cuenta</h1>
+                    <p class="subtitulo" th:text="${usuario.nombre} + ' · ' + ${usuario.email}">Nombre · mail</p>
+                </div>
+            </div>
+
+            <section class="panel" style="max-width:520px">
+                <h2>Mis datos</h2>
+                <form th:action="@{/admin/cuenta/nombre}" method="post" class="acciones">
+                    <input type="text" name="nombre" th:value="${usuario.nombre}" maxlength="100" required
+                        class="input-texto" aria-label="Nombre">
+                    <button type="submit" class="btn btn-sec">Guardar nombre</button>
+                </form>
+            </section>
+
+            <section class="panel" style="max-width:520px">
+                <h2>Cambiar contraseña</h2>
+                <form th:action="@{/admin/cuenta/contrasenia}" th:object="${form}" method="post">
+                    <div class="campo">
+                        <label for="actual">Contraseña actual</label>
+                        <input type="password" th:field="*{actual}" autocomplete="current-password" class="input-texto"
+                            style="max-width:none; width:100%">
+                        <span class="error" th:if="${#fields.hasErrors('actual')}" th:errors="*{actual}">Error</span>
+                    </div>
+                    <div class="campo" style="margin-top:14px">
+                        <label for="nueva">Nueva contraseña (mínimo 8 caracteres)</label>
+                        <input type="password" th:field="*{nueva}" autocomplete="new-password" class="input-texto"
+                            style="max-width:none; width:100%">
+                        <span class="error" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}">Error</span>
+                    </div>
+                    <div class="campo" style="margin-top:14px">
+                        <label for="repetir">Repetir nueva contraseña</label>
+                        <input type="password" th:field="*{repetir}" autocomplete="new-password" class="input-texto"
+                            style="max-width:none; width:100%">
+                        <span class="error" th:if="${#fields.hasErrors('repetir')}" th:errors="*{repetir}">Error</span>
+                    </div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn">Cambiar contraseña</button>
+                    </div>
+                </form>
+            </section>
+            <section class="panel" style="max-width:520px">
+                <h2>Mails</h2>
+                <p class="subtitulo">Mandate un mail de prueba para verificar la configuración.</p>
+                <form th:action="@{/admin/cuenta/mail-prueba}" method="post">
+                    <button type="submit" class="btn btn-sec">Enviar mail de prueba</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

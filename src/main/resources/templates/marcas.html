@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Marcas - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <h1 class="titulo-seccion">Marcas</h1>
+
+            <div th:each="grupo : ${marcasPorLetra}" class="marcas-grupo">
+                <h2 class="marcas-letra" th:text="${grupo.key}">A</h2>
+                <div class="marcas">
+                    <a th:each="m : ${grupo.value}" th:href="@{/catalogo(marcaId=${m.id})}" th:text="${m.nombre}"
+                        class="marca">Marca</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+
+</html>

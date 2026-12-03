@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Ventas')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('ventas')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <h1>Ventas</h1>
+                <a th:href="@{/admin/ventas/nueva}" class="btn">+ Registrar venta</a>
+            </div>
+
+            <!-- ===== Filtros ===== -->
+            <form th:action="@{/admin/ventas}" th:object="${filtro}" method="get" class="panel">
+                <div class="form-grilla filtros">
+                    <div class="campo">
+                        <label for="desde">Desde</label>
+                        <input type="date" th:field="*{desde}">
+                    </div>
+                    <div class="campo">
+                        <label for="hasta">Hasta</label>
+                        <input type="date" th:field="*{hasta}">
+                    </div>
+                    <div class="campo">
+                        <label for="canalId">Canal</label>
+                        <select th:field="*{canalId}">
+                            <option value="">Todos</option>
+                            <option th:each="c : ${todosLosCanales}" th:value="${c.id}" th:text="${c.nombre}">Canal
+                            </option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="q">Buscar</label>
+                        <input type="text" th:field="*{q}" placeholder="Perfume, nota o #número">
+                    </div>
+                    <div class="acciones">
+                        <button type="submit" class="btn">Filtrar</button>
+                        <a th:unless="${filtro.estaVacio()}" th:href="@{/admin/ventas}" class="btn btn-sec">Limpiar</a>
+                    </div>
+                </div>
+            </form>
+
+            <!-- ===== Resumen del filtro ===== -->
+            <p class="subtitulo" style="margin-bottom:12px">
+                <span th:text="${ventas.size()} + (${ventas.size() == 1} ? ' venta' : ' ventas')">0 ventas</span>
+                ·
+                <strong th:text="'$ ' + ${#numbers.formatDecimal(totalFiltrado, 1, 'POINT', 0, 'COMMA')}">$ 0</strong>
+            </p>
+
+            <!-- ===== Listado ===== -->
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(ventas)}">
+                    <thead>
+                        <tr>
+                            <th>N.º</th>
+                            <th>Fecha</th>
+                            <th>Canal</th>
+                            <th>Productos</th>
+                            <th class="numero">Subtotal</th>
+                            <th class="numero">Comisión</th>
+                            <th class="numero">Total</th>
+                            <th>Nota</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="v : ${ventas}">
+                            <td class="subtitulo" th:text="'#' + ${v.id}">#1</td>
+                            <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td th:text="${v.canal.nombre}">Canal</td>
+                            <td>
+                                <div th:each="it : ${v.items}"
+                                    th:text="${it.cantidad} + '× ' + ${it.perfumeNombre} + ' ' + ${it.mililitros} + ' ml'">
+                                    1× Perfume</div>
+                            </td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(v.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(v.comision, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                            <td class="numero"><strong
+                                    th:text="'$ ' + ${#numbers.formatDecimal(v.total, 1, 'POINT', 0, 'COMMA')}">$
+                                    0</strong></td>
+                            <td class="subtitulo" th:text="${v.nota}">Nota</td>
+                            <td>
+                                <form th:action="@{/admin/ventas/{id}/eliminar(id=${v.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar esta venta?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(ventas)}"
+                    th:text="${filtro.estaVacio()} ? 'Todavía no hay ventas registradas.' : 'No hay ventas con esos filtros.'">
+                    Sin ventas</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

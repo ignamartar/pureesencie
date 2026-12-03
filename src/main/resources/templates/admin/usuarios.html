@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Usuarios')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('usuarios')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Usuarios</h1>
+                    <p class="subtitulo">Quiénes pueden entrar al panel de administración</p>
+                </div>
+            </div>
+
+            <!-- ===== Usuarios ===== -->
+            <section class="panel">
+                <h2>Usuarios</h2>
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td>
+                                    <span th:text="${u.nombre}">Nombre</span>
+                                    <span class="badge badge-ok" th:if="${u.propietario}">Dueño</span>
+                                    <span class="subtitulo" th:if="${u.email == emailActual}">(vos)</span>
+                                </td>
+                                <td th:text="${u.email}">mail</td>
+                                <td>
+                                    <span class="badge" th:classappend="${u.activo} ? 'badge-ok' : 'badge-off'"
+                                        th:text="${u.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                                </td>
+                                <td>
+                                    <form th:unless="${u.email == emailActual or u.propietario}"
+                                        th:action="@{/admin/usuarios/{id}/cambiar-estado(id=${u.id})}" method="post"
+                                        class="inline"
+                                        onsubmit="return confirm('¿Cambiar el estado de este usuario?');">
+                                        <button type="submit" class="btn btn-sec btn-chico"
+                                            th:text="${u.activo} ? 'Desactivar' : 'Activar'">Desactivar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== Invitaciones pendientes ===== -->
+            <section class="panel" th:unless="${#lists.isEmpty(invitaciones)}">
+                <h2>Invitaciones pendientes</h2>
+                <div class="tabla-contenedor">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Vence</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="inv : ${invitaciones}">
+                                <td th:text="${inv.nombre}">Nombre</td>
+                                <td th:text="${inv.email}">mail</td>
+                                <td>
+                                    <span th:if="${inv.estaVigente()}"
+                                        th:text="${#temporals.format(inv.expiraEn, 'dd/MM HH:mm')}">01/12 10:00</span>
+                                    <span th:unless="${inv.estaVigente()}" class="badge badge-off">Vencida</span>
+                                </td>
+                                <td>
+                                    <div class="acciones">
+                                        <form th:action="@{/admin/usuarios/invitaciones/{id}/reenviar(id=${inv.id})}"
+                                            method="post" class="inline">
+                                            <button type="submit" class="btn btn-sec btn-chico">Reenviar</button>
+                                        </form>
+                                        <form th:action="@{/admin/usuarios/invitaciones/{id}/cancelar(id=${inv.id})}"
+                                            method="post" class="inline"
+                                            onsubmit="return confirm('¿Cancelar esta invitación?');">
+                                            <button type="submit" class="btn btn-peligro btn-chico">Cancelar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== Invitar ===== -->
+            <section class="panel">
+                <h2>Invitar a alguien</h2>
+                <p class="subtitulo">Le llega un mail con un link para crear su contraseña. El link vence en 48 horas.
+                </p>
+                <form th:action="@{/admin/usuarios/invitar}" th:object="${form}" method="post" class="form-grilla tres">
+                    <div class="campo">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" th:field="*{nombre}" maxlength="100">
+                        <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                    </div>
+                    <div class="campo">
+                        <label for="email">Email</label>
+                        <input type="email" th:field="*{email}" maxlength="150">
+                        <span class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn">Enviar invitación</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head(${editandoId == null} ? 'Nuevo perfume' : 'Editar perfume')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('perfumes')}"></aside>
+
+        <main class="admin-main">
+            <a th:href="@{/admin/perfumes}" class="volver">← Perfumes</a>
+            <div class="admin-encabezado">
+                <h1 th:text="${editandoId == null} ? 'Nuevo perfume' : 'Editar perfume'">Perfume</h1>
+            </div>
+
+            <form th:action="${editandoId == null} ? @{/admin/perfumes} : @{/admin/perfumes/{id}(id=${editandoId})}"
+                th:object="${perfume}" method="post" class="panel" enctype="multipart/form-data">
+
+                <div class="form-grilla dos">
+                    <div class="campo">
+                        <label for="nombre">Nombre</label>
+                        <input type="text" th:field="*{nombre}">
+                        <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="marca">Marca
+                            <a th:href="@{/admin/marcas}" target="_blank" class="campo-ayuda">+ Nueva marca</a>
+                        </label>
+                        <select th:field="*{marca}" class="buscador" data-placeholder="Buscá una marca…">
+                            <option value="">-- Elegí una marca --</option>
+                            <option th:each="m : ${marcas}" th:value="${m.id}" th:text="${m.nombre}"
+                                th:attr="data-tipo=${m.tipo}">Marca</option>
+                        </select>
+                        <span class="error" th:if="${#fields.hasErrors('marca')}" th:errors="*{marca}">Error</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="genero">Género</label>
+                        <select th:field="*{genero}">
+                            <option value="">-- Elegí --</option>
+                            <option th:each="g : ${generos}" th:value="${g}" th:text="${g.etiqueta}">Género</option>
+                        </select>
+                        <span class="error" th:if="${#fields.hasErrors('genero')}" th:errors="*{genero}">Error</span>
+                    </div>
+
+                    <div class="campo">
+                        <label for="tipo">Tipo</label>
+                        <select th:field="*{tipo}">
+                            <option value="">-- Elegí --</option>
+                            <option th:each="t : ${tiposPerfume}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                        </select>
+                        <span class="error" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}">Error</span>
+                    </div>
+                </div>
+
+                <div class="campo" style="margin-top:16px">
+                    <span class="campo-titulo">Estaciones</span>
+                    <div class="campo-checks">
+                        <label th:each="e : ${todasLasEstaciones}">
+                            <input type="checkbox" th:field="*{estaciones}" th:value="${e}">
+                            <span th:text="${e.etiqueta}">Estación</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div th:if="${editandoId == null}" style="margin-top:16px">
+                    <span class="campo-titulo">Notas olfativas
+                        <a th:href="@{/admin/notas}" target="_blank" class="campo-ayuda">+ Nueva nota</a>
+                    </span>
+                    <div class="form-grilla tres">
+                        <div class="campo">
+                            <label for="notasSalida">Salida</label>
+                            <select id="notasSalida" name="notasSalida" multiple class="buscador-multiple"
+                                data-placeholder="Buscá una nota…">
+                                <option th:each="n : ${todasLasNotas}" th:value="${n.id}" th:text="${n.nombre}">Nota
+                                </option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="notasCorazon">Corazón</label>
+                            <select id="notasCorazon" name="notasCorazon" multiple class="buscador-multiple"
+                                data-placeholder="Buscá una nota…">
+                                <option th:each="n : ${todasLasNotas}" th:value="${n.id}" th:text="${n.nombre}">Nota
+                                </option>
+                            </select>
+                        </div>
+                        <div class="campo">
+                            <label for="notasFondo">Fondo</label>
+                            <select id="notasFondo" name="notasFondo" multiple class="buscador-multiple"
+                                data-placeholder="Buscá una nota…">
+                                <option th:each="n : ${todasLasNotas}" th:value="${n.id}" th:text="${n.nombre}">Nota
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="subtitulo" style="font-size:0.8rem; margin-top:6px">
+                        Escribí para buscar y tocá para agregar. Podés agregar o quitar notas después desde "Gestionar".
+                    </p>
+                </div>
+
+                <div class="campo" th:if="${editandoId == null}" style="margin-top:16px">
+                    <label for="imagenes">Imágenes (hasta 3)</label>
+                    <input type="file" id="imagenes" name="imagenes" multiple accept="image/jpeg,image/png,image/webp">
+                    <span class="error" th:if="${errorImagenes}" th:text="${errorImagenes}">Error</span>
+                    <p class="subtitulo" style="font-size:0.8rem; margin-top:6px">
+                        JPG, PNG o WEBP, hasta 5 MB cada una. La primera va a ser la principal.
+                        Después podés cambiarlas desde "Gestionar".
+                    </p>
+                </div>
+
+                <div class="campo" style="margin-top:16px">
+                    <label for="descripcion">Descripción</label>
+                    <textarea th:field="*{descripcion}" rows="4"></textarea>
+                </div>
+
+                <div class="form-acciones">
+                    <button type="submit" class="btn">Guardar</button>
+                    <a th:href="@{/admin/perfumes}" class="btn btn-sec">Cancelar</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2/dist/css/tom-select.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2/dist/js/tom-select.complete.min.js"></script>
+    <script th:src="@{/js/buscador.js}"></script>
+    <script th:src="@{/js/perfume-form.js}"></script>
+</body>
+
+</html>

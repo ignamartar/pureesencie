@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Datos de la tienda')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('configuracion')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Datos de la tienda</h1>
+                    <p class="subtitulo">Se usan en el carrito, en los mails y en el pie de la web.</p>
+                </div>
+            </div>
+
+            <form th:action="@{/admin/configuracion}" th:object="${config}" method="post">
+
+                <!-- ===== Retiro ===== -->
+                <section class="panel">
+                    <h2>Retiro</h2>
+                    <div class="campo">
+                        <label for="textoRetiro">Instrucciones de retiro</label>
+                        <textarea th:field="*{textoRetiro}" rows="3"
+                            placeholder="Ej: Retiro en Av. X 1234, de lunes a viernes de 14 a 19 h. O a coordinar por WhatsApp."></textarea>
+                        <span class="error" th:if="${#fields.hasErrors('textoRetiro')}"
+                            th:errors="*{textoRetiro}">Error</span>
+                    </div>
+                </section>
+
+                <!-- ===== Envíos ===== -->
+                <section class="panel">
+                    <h2>Envíos</h2>
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="costoEnvio">Costo de envío ($)</label>
+                            <input type="number" th:field="*{costoEnvio}" min="0" step="0.01">
+                            <span class="error" th:if="${#fields.hasErrors('costoEnvio')}"
+                                th:errors="*{costoEnvio}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="envioGratisDesde">Envío gratis desde ($) — vacío si nunca es gratis</label>
+                            <input type="number" th:field="*{envioGratisDesde}" min="0" step="0.01">
+                            <span class="error" th:if="${#fields.hasErrors('envioGratisDesde')}"
+                                th:errors="*{envioGratisDesde}">Error</span>
+                        </div>
+                    </div>
+                    <div class="campo-checks" style="margin-top:16px">
+                        <label>
+                            <input type="checkbox" th:field="*{envioGratisSoloDecants}">
+                            Para el envío gratis cuentan solo los decants (no los frascos originales)
+                        </label>
+                    </div>
+                </section>
+
+                <!-- ===== Contacto ===== -->
+                <section class="panel">
+                    <h2>Contacto</h2>
+                    <div class="form-grilla dos">
+                        <div class="campo">
+                            <label for="whatsapp">WhatsApp (con código de país, sin + ni espacios)</label>
+                            <input type="text" th:field="*{whatsapp}" placeholder="59899123456" inputmode="numeric">
+                            <span class="error" th:if="${#fields.hasErrors('whatsapp')}"
+                                th:errors="*{whatsapp}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="emailNotificaciones">Mail para avisos de pedidos</label>
+                            <input type="text" th:field="*{emailNotificaciones}" placeholder="pedidos@ejemplo.com"
+                                inputmode="email">
+                            <span class="error" th:if="${#fields.hasErrors('emailNotificaciones')}"
+                                th:errors="*{emailNotificaciones}">Error</span>
+                        </div>
+                        <div class="campo">
+                            <label for="instagram">Usuario de Instagram</label>
+                            <input type="text" th:field="*{instagram}" placeholder="pure_esencie">
+                            <span class="error" th:if="${#fields.hasErrors('instagram')}"
+                                th:errors="*{instagram}">Error</span>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="form-acciones">
+                    <button type="submit" class="btn">Guardar cambios</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

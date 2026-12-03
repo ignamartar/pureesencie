@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Página no encontrada - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor pagina-error">
+            <p class="pagina-error-codigo">404</p>
+            <h1 class="titulo-seccion">No encontramos esta página</h1>
+            <p class="pagina-error-texto">Puede que el perfume ya no esté disponible o que el link esté mal escrito.</p>
+            <div class="pagina-error-acciones">
+                <a th:href="@{/catalogo}" class="boton">Ver catálogo</a>
+                <a th:href="@{/}" class="limpiar">Volver al inicio</a>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Perfumes')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('perfumes')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Perfumes</h1>
+                    <p class="subtitulo" th:if="${#strings.isEmpty(q)}"
+                        th:text="${perfumes.size()} + ' perfumes cargados'">6 perfumes cargados</p>
+                    <p class="subtitulo" th:unless="${#strings.isEmpty(q)}"
+                        th:text="${perfumes.size()} + (${perfumes.size() == 1} ? ' resultado' : ' resultados') + ' para «' + ${q} + '»'">
+                        2 resultados</p>
+                </div>
+                <a th:href="@{/admin/perfumes/nuevo}" class="btn">+ Nuevo perfume</a>
+            </div>
+
+            <form th:action="@{/admin/perfumes}" method="get" class="acciones" style="margin-bottom:16px">
+                <input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre o marca"
+                    class="input-texto" aria-label="Buscar perfume">
+                <button type="submit" class="btn btn-sec">Buscar</button>
+                <a th:unless="${#strings.isEmpty(q)}" th:href="@{/admin/perfumes}" class="campo-ayuda">Limpiar</a>
+            </form>
+
+            <p class="vacio" th:if="${#lists.isEmpty(perfumes)}">No se encontraron perfumes.</p>
+
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(perfumes)}">
+                <table class="tabla" th:unless="${#lists.isEmpty(perfumes)}">
+                    <thead>
+                        <tr>
+                            <th>Perfume</th>
+                            <th>Marca</th>
+                            <th class="numero">Presentaciones</th>
+                            <th>Estado</th>
+                            <th>Destacado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="perfume : ${perfumes}">
+                            <td th:text="${perfume.nombre}">Nombre</td>
+                            <td th:text="${perfume.marca.nombre}">Marca</td>
+                            <td class="numero" th:text="${perfume.presentaciones.size()}">0</td>
+                            <td>
+                                <form th:action="@{/admin/perfumes/{id}/cambiar-visibilidad(id=${perfume.id})}"
+                                    method="post" class="inline">
+                                    <button type="submit" class="badge"
+                                        th:classappend="${perfume.activo} ? 'badge-ok' : 'badge-off'"
+                                        th:text="${perfume.activo} ? 'Visible' : 'Oculto'"
+                                        th:title="${perfume.activo} ? 'Tocar para ocultar' : 'Tocar para mostrar'">Visible</button>
+                                </form>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/perfumes/{id}/cambiar-destacado(id=${perfume.id})}"
+                                    method="post" class="inline">
+                                    <button type="submit" class="btn btn-sec btn-chico"
+                                        th:text="${perfume.destacado} ? '★ Sí' : '☆ No'">☆ No</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="acciones">
+                                    <a th:href="@{/admin/perfumes/{id}/editar(id=${perfume.id})}"
+                                        class="btn btn-sec btn-chico">Editar</a>
+                                    <a th:href="@{/admin/perfumes/{id}(id=${perfume.id})}"
+                                        class="btn btn-chico">Gestionar</a>
+                                    <a th:href="@{/perfume/{slug}(slug=${perfume.slug})}" target="_blank" rel="noopener"
+                                        class="btn btn-sec btn-chico">Ver ↗</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(perfumes)}">Todavía no hay perfumes cargados.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

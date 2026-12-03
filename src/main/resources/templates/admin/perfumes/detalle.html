@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head(${perfume.nombre})}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('perfumes')}"></aside>
+
+        <main class="admin-main">
+            <a th:href="@{/admin/perfumes}" class="volver">← Perfumes</a>
+            <div class="admin-encabezado">
+                <div>
+                    <h1 th:text="${perfume.nombre}">Nombre</h1>
+                    <p class="subtitulo" th:text="${perfume.marca.nombre}">Marca</p>
+                </div>
+                <div class="acciones">
+                    <a th:href="@{/admin/perfumes/{id}/editar(id=${perfume.id})}" class="btn btn-sec">Editar datos</a>
+                    <a th:href="@{/perfume/{slug}(slug=${perfume.slug})}" target="_blank" rel="noopener"
+                        class="btn btn-sec">Ver en tienda ↗</a>
+                </div>
+            </div>
+
+            <!-- ===== Presentaciones ===== -->
+            <section class="panel">
+                <h2>Presentaciones</h2>
+
+                <div class="tabla-contenedor" th:unless="${#lists.isEmpty(perfume.presentaciones)}">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th class="numero">Mililitros</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="p : ${perfume.presentaciones}">
+                                <td th:text="${p.tipo}">DECANT</td>
+                                <td class="numero" th:text="${p.mililitros} + ' ml'">5 ml</td>
+                                <td>
+                                    <form
+                                        th:action="@{/admin/perfumes/{id}/presentaciones/{pid}/precio(id=${perfume.id}, pid=${p.id})}"
+                                        method="post" class="acciones">
+                                        $ <input type="number" name="precio" th:value="${p.precio}" min="0" step="0.01"
+                                            class="input-chico" aria-label="Precio">
+                                        <button type="submit" class="btn btn-sec btn-chico">Guardar</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form
+                                        th:action="@{/admin/perfumes/{id}/presentaciones/{pid}/cambiar-visibilidad(id=${perfume.id}, pid=${p.id})}"
+                                        method="post" class="inline">
+                                        <button type="submit" class="badge"
+                                            th:classappend="${p.activo} ? 'badge-ok' : 'badge-off'"
+                                            th:text="${p.activo} ? 'Visible' : 'Oculta'"
+                                            th:title="${p.activo} ? 'Tocar para ocultar' : 'Tocar para mostrar'">Visible</button>
+                                    </form>
+                                </td>
+                                <td>
+                                    <form
+                                        th:action="@{/admin/perfumes/{id}/presentaciones/{pid}/eliminar(id=${perfume.id}, pid=${p.id})}"
+                                        method="post" class="inline"
+                                        onsubmit="return confirm('¿Eliminar esta presentación?');">
+                                        <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="vacio" th:if="${#lists.isEmpty(perfume.presentaciones)}">Todavía no tiene presentaciones.</p>
+
+                <h3>Agregar presentación</h3>
+                <form th:action="@{/admin/perfumes/{id}/presentaciones(id=${perfume.id})}"
+                    th:object="${nuevaPresentacion}" method="post" class="form-grilla cuatro">
+                    <div class="campo">
+                        <label for="tipo">Tipo</label>
+                        <select th:field="*{tipo}">
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t}">TIPO</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="mililitros">Mililitros</label>
+                        <input type="number" th:field="*{mililitros}" min="1">
+                        <span class="error" th:if="${#fields.hasErrors('mililitros')}"
+                            th:errors="*{mililitros}">Error</span>
+                    </div>
+                    <div class="campo">
+                        <label for="precio">Precio</label>
+                        <input type="number" th:field="*{precio}" min="0" step="0.01">
+                        <span class="error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}">Error</span>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn">Agregar</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ===== Imágenes ===== -->
+            <section class="panel">
+                <h2>Imágenes <span class="subtitulo" th:text="'(' + ${perfume.imagenes.size()} + ' de 3)'">(0 de
+                        3)</span></h2>
+
+                <p class="errores" th:if="${errorImagen}" th:text="${errorImagen}">Error</p>
+
+                <div class="miniaturas-admin" th:unless="${#lists.isEmpty(perfume.imagenes)}">
+                    <div th:each="img, estado : ${perfume.imagenes}" class="miniatura-admin">
+                        <img th:src="@{/imagenes/{n}(n=${img.nombreArchivo})}" alt="">
+                        <span th:text="${estado.first} ? 'Principal' : ''">Principal</span>
+
+                        <div class="miniatura-mover">
+                            <form th:unless="${estado.first}"
+                                th:action="@{/admin/perfumes/{id}/imagenes/{iid}/mover(id=${perfume.id}, iid=${img.id})}"
+                                method="post" class="inline">
+                                <input type="hidden" name="direccion" value="izquierda">
+                                <button type="submit" class="btn btn-sec btn-chico" aria-label="Mover a la izquierda"
+                                    title="Mover a la izquierda">←</button>
+                            </form>
+                            <form th:unless="${estado.last}"
+                                th:action="@{/admin/perfumes/{id}/imagenes/{iid}/mover(id=${perfume.id}, iid=${img.id})}"
+                                method="post" class="inline">
+                                <input type="hidden" name="direccion" value="derecha">
+                                <button type="submit" class="btn btn-sec btn-chico" aria-label="Mover a la derecha"
+                                    title="Mover a la derecha">→</button>
+                            </form>
+                        </div>
+
+                        <form
+                            th:action="@{/admin/perfumes/{id}/imagenes/{iid}/eliminar(id=${perfume.id}, iid=${img.id})}"
+                            method="post" onsubmit="return confirm('¿Eliminar esta imagen?');">
+                            <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                        </form>
+                    </div>
+                </div>
+
+                <form th:if="${perfume.puedeAgregarImagen()}"
+                    th:action="@{/admin/perfumes/{id}/imagenes(id=${perfume.id})}" method="post"
+                    enctype="multipart/form-data" class="acciones">
+                    <input type="file" name="archivo" accept="image/jpeg,image/png,image/webp"
+                        aria-label="Elegir imagen">
+                    <button type="submit" class="btn btn-sec">Subir imagen</button>
+                </form>
+                <p class="subtitulo" th:unless="${perfume.puedeAgregarImagen()}">Ya tiene el máximo de 3 imágenes.</p>
+            </section>
+
+            <!-- ===== Notas olfativas ===== -->
+            <section class="panel">
+                <h2>Notas olfativas</h2>
+
+                <p class="errores" th:if="${errorNota}" th:text="${errorNota}">Error</p>
+
+                <div th:each="capa : ${capas}" class="capa">
+                    <span class="capa-titulo" th:text="${capa.etiqueta}">Salida</span>
+                    <th:block th:each="pn : ${perfume.notas}" th:if="${pn.capa == capa}">
+                        <span class="chip">
+                            <span th:text="${pn.nota.nombre}">Nota</span>
+                            <form
+                                th:action="@{/admin/perfumes/{id}/notas/{pnid}/eliminar(id=${perfume.id}, pnid=${pn.id})}"
+                                method="post" class="inline">
+                                <button type="submit" th:aria-label="'Quitar ' + ${pn.nota.nombre}"
+                                    title="Quitar">✕</button>
+                            </form>
+                        </span>
+                    </th:block>
+                </div>
+
+                <form th:action="@{/admin/perfumes/{id}/notas(id=${perfume.id})}" method="post" class="acciones"
+                    style="margin-top:16px">
+                    <select name="notaId" aria-label="Nota" class="buscador" data-placeholder="Buscá una nota…">
+                        <option th:each="n : ${todasLasNotas}" th:value="${n.id}" th:text="${n.nombre}">Nota</option>
+                    </select>
+                    <select name="capa" aria-label="Capa">
+                        <option th:each="c : ${capas}" th:value="${c}" th:text="${c.etiqueta}">Capa</option>
+                    </select>
+                    <button type="submit" class="btn btn-sec">Agregar nota</button>
+                    <a th:href="@{/admin/notas}" target="_blank" class="campo-ayuda">+ Nueva nota</a>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2/dist/css/tom-select.css">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2/dist/js/tom-select.complete.min.js"></script>
+    <script th:src="@{/js/buscador.js}"></script>
+</body>
+
+</html>

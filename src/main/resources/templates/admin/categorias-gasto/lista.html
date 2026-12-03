@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Categorías de gasto')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('categorias')}"></aside>
+
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Categorías de gasto</h1>
+                    <p class="subtitulo">Para agrupar los gastos: perfumes, frascos, envíos…</p>
+                </div>
+            </div>
+
+            <section class="panel">
+                <h2>Agregar categoría</h2>
+                <form th:action="@{/admin/categorias-gasto}" th:object="${categoria}" method="post">
+                    <div class="acciones">
+                        <input type="text" th:field="*{nombre}" class="input-texto" placeholder="Ej: Etiquetas"
+                            aria-label="Nombre de la categoría">
+                        <button type="submit" class="btn">Agregar</button>
+                    </div>
+                    <span class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                </form>
+            </section>
+
+            <div class="tabla-contenedor">
+                <table class="tabla" th:unless="${#lists.isEmpty(categorias)}">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${categorias}">
+                            <td th:text="${c.nombre}">Categoría</td>
+                            <td class="numero">
+                                <form th:action="@{/admin/categorias-gasto/{id}/eliminar(id=${c.id})}" method="post"
+                                    class="inline" onsubmit="return confirm('¿Eliminar esta categoría?');">
+                                    <button type="submit" class="btn btn-peligro btn-chico">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="vacio" th:if="${#lists.isEmpty(categorias)}">Todavía no hay categorías.</p>
+            </div>
+        </main>
+    </div>
+
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Recuperar contraseña')}"></head>
+
+<body>
+    <main class="login-pagina">
+        <div class="login-caja">
+            <div class="login-logo">
+                <img th:src="@{/img/logo.png}" alt="">
+                <span>Pure Esencie</span>
+            </div>
+            <p class="login-subtitulo">Recuperar contraseña</p>
+
+            <p class="login-aviso" th:if="${enviado}">
+                Si el mail está registrado, te enviamos un link para elegir una nueva contraseña.
+                Revisá también Spam. El link vence en 30 minutos.
+            </p>
+
+            <form th:unless="${enviado}" th:action="@{/admin/recuperar}" method="post">
+                <div class="campo">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-acciones">
+                    <button type="submit" class="btn btn-bloque">Enviarme el link</button>
+                </div>
+            </form>
+
+            <a th:href="@{/admin/login}" class="login-link">← Volver al login</a>
+        </div>
+    </main>
+</body>
+
+</html>
