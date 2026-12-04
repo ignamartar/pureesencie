@@ -1,0 +1,238 @@
+package com.pureesencie.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "pedidos")
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 36)
+    private String codigo;
+
+    @Column(nullable = false)
+    private LocalDateTime fecha;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private EstadoPedido estado;
+
+    // ===== Cliente =====
+    @Column(nullable = false, length = 80)
+    private String nombre;
+
+    @Column(nullable = false, length = 80)
+    private String apellido;
+
+    @Column(nullable = false, length = 150)
+    private String email;
+
+    @Column(nullable = false, length = 30)
+    private String telefono;
+
+    // ===== Entrega =====
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private TipoEntrega entrega;
+
+    @Column(length = 120)
+    private String calle;
+
+    @Column(length = 20)
+    private String numeroPuerta;
+
+    @Column(length = 30)
+    private String apartamento;
+
+    @Column(length = 80)
+    private String localidad;
+
+    @Column(length = 40)
+    private String departamento;
+
+    @Column(length = 300)
+    private String indicaciones;
+
+    // ===== Pago y totales =====
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private MedioPago medioPago;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal subtotal;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal costoEnvio;
+
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal total;
+
+    @Column(length = 500)
+    private String notaCliente;
+
+    @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    private List<PedidoItem> items = new ArrayList<>();
+
+    protected Pedido() {
+    }
+
+    public static Pedido nuevo() {
+        Pedido pedido = new Pedido();
+        pedido.codigo = UUID.randomUUID().toString();
+        pedido.fecha = LocalDateTime.now();
+        pedido.estado = EstadoPedido.PENDIENTE_PAGO;
+        return pedido;
+    }
+
+    // ===== Comportamiento =====
+
+    public void setCliente(String nombre, String apellido, String email, String telefono) {
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.email = email;
+        this.telefono = telefono;
+    }
+
+    public void entregarPorRetiro() {
+        this.entrega = TipoEntrega.RETIRO;
+        this.calle = null;
+        this.numeroPuerta = null;
+        this.apartamento = null;
+        this.localidad = null;
+        this.departamento = null;
+        this.indicaciones = null;
+    }
+
+    public void entregarPorEnvio(String calle, String numeroPuerta, String apartamento,
+            String localidad, String departamento, String indicaciones) {
+        this.entrega = TipoEntrega.ENVIO;
+        this.calle = calle;
+        this.numeroPuerta = numeroPuerta;
+        this.apartamento = apartamento;
+        this.localidad = localidad;
+        this.departamento = departamento;
+        this.indicaciones = indicaciones;
+    }
+
+    public void agregarItem(PedidoItem item) {
+        item.setPedido(this);
+        items.add(item);
+    }
+
+    public void calcularTotales(BigDecimal subtotal, BigDecimal costoEnvio) {
+        this.subtotal = subtotal;
+        this.costoEnvio = costoEnvio;
+        this.total = subtotal.add(costoEnvio);
+    }
+
+    public boolean esEnvio() {
+        return entrega == TipoEntrega.ENVIO;
+    }
+
+    public boolean pagaEnEfectivo() {
+        return medioPago == MedioPago.EFECTIVO;
+    }
+
+    public boolean esperaTransferencia() {
+        return medioPago == MedioPago.TRANSFERENCIA && estado == EstadoPedido.PENDIENTE_PAGO;
+    }
+
+    public String getDireccion() {
+        if (!esEnvio()) {
+            return null;
+        }
+        String direccion = calle + " " + numeroPuerta;
+        if (apartamento != null) {
+            direccion += ", apto. " + apartamento;
+        }
+        return direccion + " — " + localidad + ", " + departamento;
+    }
+
+    // ===== Getters y setters simples =====
+
+    public Long getId() {
+        return id;
+    }
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public LocalDateTime getFecha() {
+        return fecha;
+    }
+
+    public EstadoPedido getEstado() {
+        return estado;
+    }
+
+    public void setEstado(EstadoPedido estado) {
+        this.estado = estado;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public String getApellido() {
+        return apellido;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public TipoEntrega getEntrega() {
+        return entrega;
+    }
+
+    public String getIndicaciones() {
+        return indicaciones;
+    }
+
+    public MedioPago getMedioPago() {
+        return medioPago;
+    }
+
+    public void setMedioPago(MedioPago medioPago) {
+        this.medioPago = medioPago;
+    }
+
+    public BigDecimal getSubtotal() {
+        return subtotal;
+    }
+
+    public BigDecimal getCostoEnvio() {
+        return costoEnvio;
+    }
+
+    public BigDecimal getTotal() {
+        return total;
+    }
+
+    public String getNotaCliente() {
+        return notaCliente;
+    }
+
+    public void setNotaCliente(String notaCliente) {
+        this.notaCliente = notaCliente;
+    }
+
+    public List<PedidoItem> getItems() {
+        return items;
+    }
+}

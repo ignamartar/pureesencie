@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Finalizar compra - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <section class="seccion">
+                <h1 class="titulo-seccion">Finalizar compra</h1>
+
+                <form th:action="@{/checkout}" th:object="${form}" method="post" class="checkout-grilla" novalidate>
+
+                    <div class="checkout-pasos">
+
+                        <!-- ===== 1. Datos ===== -->
+                        <fieldset class="checkout-bloque">
+                            <legend>1. Tus datos</legend>
+                            <div class="checkout-campos dos">
+                                <div class="checkout-campo">
+                                    <label for="nombre">Nombre</label>
+                                    <input type="text" th:field="*{nombre}" autocomplete="given-name">
+                                    <span class="error" th:if="${#fields.hasErrors('nombre')}"
+                                        th:errors="*{nombre}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="apellido">Apellido</label>
+                                    <input type="text" th:field="*{apellido}" autocomplete="family-name">
+                                    <span class="error" th:if="${#fields.hasErrors('apellido')}"
+                                        th:errors="*{apellido}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="email">Mail</label>
+                                    <input type="email" th:field="*{email}" autocomplete="email">
+                                    <span class="error" th:if="${#fields.hasErrors('email')}"
+                                        th:errors="*{email}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="telefono">Teléfono</label>
+                                    <input type="tel" th:field="*{telefono}" autocomplete="tel"
+                                        placeholder="Ej: 099 123 456">
+                                    <span class="error" th:if="${#fields.hasErrors('telefono')}"
+                                        th:errors="*{telefono}">Error</span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- ===== 2. Entrega ===== -->
+                        <fieldset class="checkout-bloque">
+                            <legend>2. Entrega</legend>
+                            <div class="opciones-radio">
+                                <label class="opcion-radio" th:each="e : ${entregas}">
+                                    <input type="radio" th:field="*{entrega}" th:value="${e}">
+                                    <span th:text="${e.etiqueta}">Retiro</span>
+                                </label>
+                            </div>
+                            <span class="error" th:if="${#fields.hasErrors('entrega')}"
+                                th:errors="*{entrega}">Error</span>
+
+                            <p id="bloque-retiro" class="checkout-retiro" th:if="${tienda?.textoRetiro != null}"
+                                th:text="${tienda.textoRetiro}">Texto de retiro</p>
+
+                            <div id="bloque-envio" class="checkout-campos dos">
+                                <div class="checkout-campo">
+                                    <label for="calle">Calle</label>
+                                    <input type="text" th:field="*{calle}" autocomplete="address-line1">
+                                    <span class="error" th:if="${#fields.hasErrors('calle')}"
+                                        th:errors="*{calle}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="numeroPuerta">Número</label>
+                                    <input type="text" th:field="*{numeroPuerta}">
+                                    <span class="error" th:if="${#fields.hasErrors('numeroPuerta')}"
+                                        th:errors="*{numeroPuerta}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="apartamento">Apartamento (opcional)</label>
+                                    <input type="text" th:field="*{apartamento}" autocomplete="address-line2">
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="localidad">Barrio o localidad</label>
+                                    <input type="text" th:field="*{localidad}" autocomplete="address-level2">
+                                    <span class="error" th:if="${#fields.hasErrors('localidad')}"
+                                        th:errors="*{localidad}">Error</span>
+                                </div>
+                                <div class="checkout-campo">
+                                    <label for="departamento">Departamento</label>
+                                    <select th:field="*{departamento}">
+                                        <option th:each="d : ${departamentos}" th:value="${d}" th:text="${d}">Montevideo
+                                        </option>
+                                    </select>
+                                    <span class="error" th:if="${#fields.hasErrors('departamento')}"
+                                        th:errors="*{departamento}">Error</span>
+                                </div>
+                                <div class="checkout-campo ancho">
+                                    <label for="indicaciones">Indicaciones para la entrega (opcional)</label>
+                                    <input type="text" th:field="*{indicaciones}"
+                                        placeholder="Ej: timbre 2, portón negro">
+                                    <span class="error" th:if="${#fields.hasErrors('indicaciones')}"
+                                        th:errors="*{indicaciones}">Error</span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- ===== 3. Pago ===== -->
+                        <fieldset class="checkout-bloque">
+                            <legend>3. Pago</legend>
+                            <div class="opciones-radio">
+                                <label class="opcion-radio" th:each="m : ${mediosPago}">
+                                    <input type="radio" th:field="*{medioPago}" th:value="${m}">
+                                    <span th:text="${m.etiqueta}">Transferencia</span>
+                                </label>
+                            </div>
+                            <span class="error" th:if="${#fields.hasErrors('medioPago')}"
+                                th:errors="*{medioPago}">Error</span>
+                        </fieldset>
+
+                        <!-- ===== 4. Nota ===== -->
+                        <fieldset class="checkout-bloque">
+                            <legend>4. Nota (opcional)</legend>
+                            <div class="checkout-campo">
+                                <label for="nota">¿Algo que debamos saber?</label>
+                                <textarea th:field="*{nota}" rows="3"></textarea>
+                                <span class="error" th:if="${#fields.hasErrors('nota')}"
+                                    th:errors="*{nota}">Error</span>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <!-- ===== Resumen ===== -->
+                    <aside class="carrito-resumen checkout-resumen" th:data-subtotal="${carrito.total()}"
+                        th:data-envio="${costoEnvio}">
+                        <h2>Tu pedido</h2>
+                        <ul class="checkout-items">
+                            <li th:each="l : ${carrito.lineas()}">
+                                <span>
+                                    <span th:text="${l.cantidad()} + '× ' + ${l.perfumeNombre()}">1× Erba Pura</span>
+                                    <small
+                                        th:text="(${l.esDecant()} ? 'Decant ' : 'Original ') + ${l.mililitros()} + ' ml'">Decant
+                                        5 ml</small>
+                                </span>
+                                <span th:text="'$ ' + ${#numbers.formatDecimal(l.subtotal(), 1, 'POINT', 0, 'COMMA')}">$
+                                    0</span>
+                            </li>
+                        </ul>
+                        <div class="carrito-fila">
+                            <span>Subtotal</span>
+                            <span th:text="'$ ' + ${#numbers.formatDecimal(carrito.total(), 1, 'POINT', 0, 'COMMA')}">$
+                                0</span>
+                        </div>
+                        <div class="carrito-fila">
+                            <span>Envío</span>
+                            <span id="resumen-envio">Sin costo (retiro)</span>
+                        </div>
+                        <div class="carrito-fila total">
+                            <span>Total</span>
+                            <strong id="resumen-total"
+                                th:text="'$ ' + ${#numbers.formatDecimal(carrito.total(), 1, 'POINT', 0, 'COMMA')}">$
+                                0</strong>
+                        </div>
+                        <button type="submit" class="boton boton-bloque">Confirmar pedido</button>
+                        <p class="carrito-nota">Al confirmar te mostramos cómo pagar y te enviamos un mail con el
+                            detalle.</p>
+                        <a th:href="@{/carrito}" class="limpiar carrito-seguir">Volver al carrito</a>
+                    </aside>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <script th:src="@{/js/checkout.js}"></script>
+</body>
+
+</html>

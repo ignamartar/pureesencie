@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Pedido #' + ${pedido.id} + ' - Pure Esencie')}"></head>
+
+<body>
+
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor">
+            <section class="seccion pedido">
+
+                <div class="pedido-gracias" th:if="${pedidoNuevo}">
+                    <h1 th:text="'¡Gracias, ' + ${pedido.nombre} + '!'">¡Gracias!</h1>
+                    <p>Recibimos tu pedido. Te enviamos el detalle a <strong th:text="${pedido.email}">mail</strong>.
+                    </p>
+                </div>
+                <h1 class="titulo-seccion" th:unless="${pedidoNuevo}" th:text="'Pedido #' + ${pedido.id}">Pedido</h1>
+
+                <div class="pedido-cabecera">
+                    <span th:if="${pedidoNuevo}" th:text="'Pedido #' + ${pedido.id}">Pedido #1</span>
+                    <span th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')}">01/12/2026</span>
+                    <span class="pedido-estado" th:text="${pedido.estado.etiqueta}">Pendiente de pago</span>
+                </div>
+
+                <!-- ===== Cómo pagar: transferencia ===== -->
+                <div class="pedido-bloque" th:if="${pedido.esperaTransferencia()}">
+                    <h2>Cómo pagar</h2>
+                    <p>Transferí <strong
+                            th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$
+                            0</strong>
+                        a esta cuenta:</p>
+                    <div class="cuenta-bancaria" th:each="c : ${cuentas}">
+                        <strong th:text="${c.banco}">Banco</strong>
+                        <span th:text="${c.tipo.etiqueta} + ' en ' + ${c.moneda}">Caja de ahorro en UYU</span>
+                        <span>Número: <strong th:text="${c.numero}">000</strong></span>
+                        <span th:text="'Titular: ' + ${c.titular}">Titular</span>
+                    </div>
+                    <div class="ir-al-banco" th:unless="${#lists.isEmpty(bancos)}">
+                        <label for="banco-elegido" class="carrito-nota">¿Desde qué banco vas a transferir?</label>
+                        <div class="ir-al-banco-fila">
+                            <select id="banco-elegido">
+                                <option value="">Elegí tu banco</option>
+                                <option th:each="b : ${bancos}" th:value="${b.link}" th:text="${b.nombre}">Banco
+                                </option>
+                            </select>
+                            <button type="button" id="ir-al-banco" class="boton" disabled>Ir a mi banco</button>
+                        </div>
+                        <p class="carrito-nota">¿Tu banco no está? Transferí desde su app con los datos de arriba.</p>
+                    </div>
+                    <p class="carrito-nota">Después de transferir, mandanos el comprobante por WhatsApp.
+                        Muy pronto vas a poder subirlo desde esta misma página.</p>
+                </div>
+
+                <!-- ===== Cómo pagar: efectivo ===== -->
+                <div class="pedido-bloque" th:if="${pedido.pagaEnEfectivo()}">
+                    <h2>Cómo pagar</h2>
+                    <p>Pagás en efectivo
+                        (<strong th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$
+                            0</strong>)
+                        cuando retirás tu pedido.</p>
+                </div>
+
+                <!-- ===== Entrega ===== -->
+                <div class="pedido-bloque">
+                    <h2>Entrega</h2>
+                    <p th:text="${pedido.entrega.etiqueta}">Retiro</p>
+                    <th:block th:if="${pedido.esEnvio()}">
+                        <p th:text="${pedido.direccion}">Dirección</p>
+                        <p class="carrito-nota" th:if="${pedido.indicaciones != null}" th:text="${pedido.indicaciones}">
+                            Indicaciones</p>
+                    </th:block>
+                    <p class="texto-retiro" th:unless="${pedido.esEnvio()}" th:text="${tienda?.textoRetiro}">Texto de
+                        retiro</p>
+                </div>
+
+                <!-- ===== Productos ===== -->
+                <div class="pedido-bloque">
+                    <h2>Productos</h2>
+                    <ul class="checkout-items">
+                        <li th:each="item : ${pedido.items}">
+                            <span>
+                                <span th:text="${item.cantidad} + '× ' + ${item.perfumeNombre}">1× Perfume</span>
+                                <small
+                                    th:text="${item.marcaNombre} + ' · ' + (${item.esDecant()} ? 'Decant ' : 'Original ') + ${item.mililitros} + ' ml'">Marca
+                                    · Decant 5 ml</small>
+                            </span>
+                            <span th:text="'$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">$
+                                0</span>
+                        </li>
+                    </ul>
+                    <div class="carrito-fila">
+                        <span>Subtotal</span>
+                        <span th:text="'$ ' + ${#numbers.formatDecimal(pedido.subtotal, 1, 'POINT', 0, 'COMMA')}">$
+                            0</span>
+                    </div>
+                    <div class="carrito-fila" th:if="${pedido.esEnvio()}">
+                        <span>Envío</span>
+                        <span
+                            th:text="${pedido.costoEnvio.signum() == 0} ? 'Gratis' : '$ ' + ${#numbers.formatDecimal(pedido.costoEnvio, 1, 'POINT', 0, 'COMMA')}">$
+                            0</span>
+                    </div>
+                    <div class="carrito-fila total">
+                        <span>Total</span>
+                        <strong th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$
+                            0</strong>
+                    </div>
+                </div>
+
+                <p class="carrito-nota" style="text-align:center">
+                    Guardá este link: con él podés ver el estado de tu pedido cuando quieras.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <script th:src="@{/js/pedido.js}"></script>
+</body>
+
+</html>

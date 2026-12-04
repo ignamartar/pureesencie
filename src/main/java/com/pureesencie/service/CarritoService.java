@@ -44,6 +44,10 @@ public class CarritoService {
         carrito.quitar(presentacionId);
     }
 
+    public void vaciar() {
+        carrito.vaciar();
+    }
+
     public ResumenCarrito resumen() {
         Map<Long, Integer> items = carrito.getItems();
         if (items.isEmpty()) {
