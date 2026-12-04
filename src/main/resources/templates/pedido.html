@@ -49,8 +49,15 @@
                         </div>
                         <p class="carrito-nota">¿Tu banco no está? Transferí desde su app con los datos de arriba.</p>
                     </div>
-                    <p class="carrito-nota">Después de transferir, mandanos el comprobante por WhatsApp.
-                        Muy pronto vas a poder subirlo desde esta misma página.</p>
+                    <form th:action="@{/pedido/{c}/comprobante(c=${pedido.codigo})}" method="post"
+                        enctype="multipart/form-data" class="subir-comprobante">
+                        <label for="comprobante">Cuando hayas transferido, subí el comprobante (foto, captura o
+                            PDF):</label>
+                        <input type="file" id="comprobante" name="comprobante"
+                            accept="image/jpeg,image/png,image/webp,application/pdf" required>
+                        <p class="carrito-aviso" th:if="${errorComprobante}" th:text="${errorComprobante}">Error</p>
+                        <button type="submit" class="boton">Enviar comprobante</button>
+                    </form>
                 </div>
 
                 <!-- ===== Cómo pagar: efectivo ===== -->
@@ -60,6 +67,13 @@
                         (<strong th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$
                             0</strong>)
                         cuando retirás tu pedido.</p>
+                </div>
+
+                <!-- ===== Pago informado ===== -->
+                <div class="pedido-bloque" th:if="${pedido.pagoInformado()}">
+                    <h2>Pago informado</h2>
+                    <p class="pedido-ok" th:if="${comprobanteRecibido}">✓ Recibimos tu comprobante.</p>
+                    <p>Estamos verificando la transferencia. Te avisamos por mail cuando el pago esté confirmado.</p>
                 </div>
 
                 <!-- ===== Entrega ===== -->

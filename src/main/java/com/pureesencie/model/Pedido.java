@@ -6,7 +6,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-import jakarta.persistence.*;
+import com.pureesencie.exception.OperacionNoPermitidaException;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "pedidos")
@@ -79,6 +91,11 @@ public class Pedido {
     @Column(length = 500)
     private String notaCliente;
 
+    @Column(length = 60)
+    private String comprobante;
+
+    private LocalDateTime comprobanteFecha;
+
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id ASC")
     private List<PedidoItem> items = new ArrayList<>();
@@ -145,6 +162,24 @@ public class Pedido {
 
     public boolean esperaTransferencia() {
         return medioPago == MedioPago.TRANSFERENCIA && estado == EstadoPedido.PENDIENTE_PAGO;
+    }
+
+    public boolean pagoInformado() {
+        return estado == EstadoPedido.PAGO_INFORMADO;
+    }
+
+    public void informarPago(String archivoComprobante) {
+        if (!esperaTransferencia()) {
+            throw new OperacionNoPermitidaException("Este pedido ya no está esperando un pago");
+        }
+        this.comprobante = archivoComprobante;
+        this.comprobanteFecha = LocalDateTime.now();
+        this.estado = EstadoPedido.PAGO_INFORMADO;
+    }
+
+    public String getNombreComprobante() {
+        String extension = comprobante.substring(comprobante.lastIndexOf('.'));
+        return "comprobante-pedido-" + id + extension;
     }
 
     public String getDireccion() {
@@ -234,5 +269,13 @@ public class Pedido {
 
     public List<PedidoItem> getItems() {
         return items;
+    }
+
+    public String getComprobante() {
+        return comprobante;
+    }
+
+    public LocalDateTime getComprobanteFecha() {
+        return comprobanteFecha;
     }
 }

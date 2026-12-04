@@ -16,6 +16,7 @@ import com.pureesencie.dto.ResumenCarrito;
 import com.pureesencie.model.MedioPago;
 import com.pureesencie.model.Pedido;
 import com.pureesencie.model.TipoEntrega;
+import com.pureesencie.service.AvisosPedidoService;
 import com.pureesencie.service.CarritoService;
 import com.pureesencie.service.ConfiguracionService;
 import com.pureesencie.service.EnvioService;
@@ -36,13 +37,15 @@ public class CheckoutController {
     private final PedidoService pedidoService;
     private final EnvioService envioService;
     private final ConfiguracionService configuracionService;
+    private final AvisosPedidoService avisosPedido;
 
     public CheckoutController(CarritoService carritoService, PedidoService pedidoService,
-            EnvioService envioService, ConfiguracionService configuracionService) {
+            EnvioService envioService, ConfiguracionService configuracionService, AvisosPedidoService avisosPedido) {
         this.carritoService = carritoService;
         this.pedidoService = pedidoService;
         this.envioService = envioService;
         this.configuracionService = configuracionService;
+        this.avisosPedido = avisosPedido;
     }
 
     @ModelAttribute("departamentos")
@@ -93,6 +96,7 @@ public class CheckoutController {
         }
 
         Pedido pedido = pedidoService.crear(form);
+        avisosPedido.pedidoNuevo(pedido);
         redirect.addFlashAttribute("pedidoNuevo", true);
         return "redirect:/pedido/" + pedido.getCodigo();
     }

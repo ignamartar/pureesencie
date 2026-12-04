@@ -1143,6 +1143,33 @@ main {
     background: #fff;
 }
 
+.subir-comprobante {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 1px solid #e5e5e5;
+    padding-top: 16px;
+}
+
+.subir-comprobante label {
+    font-size: 0.9rem;
+}
+
+.subir-comprobante input[type="file"] {
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.subir-comprobante .boton {
+    align-self: flex-start;
+}
+
+.pedido-ok {
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 12px 16px;
+}
+
 /* ===== Botón flotante de WhatsApp ===== */
 .whatsapp-flotante {
     position: fixed;
