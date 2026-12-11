@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pureesencie.config.SecurityConfig;
@@ -98,6 +99,23 @@ public class MiCuentaController {
         }
         prepararModelo(model, clienteService.buscarPorEmail(authentication.getName()));
         return VISTA;
+    }
+
+    @PostMapping("/eliminar")
+    public String eliminarCuenta(@RequestParam(required = false) String contrasenia,
+            Authentication authentication,
+            HttpServletRequest request,
+            RedirectAttributes redirect) {
+        try {
+            clienteService.eliminarCuenta(authentication.getName(), contrasenia);
+        } catch (OperacionNoPermitidaException e) {
+            redirect.addFlashAttribute("errorEliminar", e.getMessage());
+            return "redirect:/mi-cuenta#eliminar";
+        }
+        // Cerrar la sesión del cliente (sin tocar el carrito ni la sesión del panel)
+        SecurityContextHolder.clearContext();
+        request.getSession().removeAttribute(SecurityConfig.SESION_CLIENTE);
+        return "redirect:/ingresar?cuentaEliminada";
     }
 
     // ===== Auxiliares =====

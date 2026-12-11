@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Nueva contraseña - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta">
+            <h1 class="titulo-seccion">Nueva contraseña</h1>
+            <p class="cuenta-sub">Elegí una contraseña de al menos 8 caracteres</p>
+
+            <form th:action="@{/restablecer}" th:object="${restablecerForm}" method="post"
+                class="cuenta-form cuenta-form-ancho" novalidate>
+                <input type="hidden" th:field="*{token}">
+                <div class="cuenta-campo">
+                    <label for="nueva">Nueva contraseña</label>
+                    <input type="password" th:field="*{nueva}" autocomplete="new-password" autofocus>
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}">Error</span>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="repetir">Repetila</label>
+                    <input type="password" th:field="*{repetir}" autocomplete="new-password">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('repetir')}"
+                        th:errors="*{repetir}">Error</span>
+                </div>
+                <button type="submit" class="boton">Guardar contraseña</button>
+            </form>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

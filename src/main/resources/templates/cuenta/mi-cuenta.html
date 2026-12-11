@@ -127,6 +127,23 @@
                 </form>
             </section>
 
+            <!-- ===== Eliminar cuenta ===== -->
+            <section class="pedido-bloque cuenta-bloque cuenta-peligro" id="eliminar">
+                <h2>Eliminar mi cuenta</h2>
+                <p class="cuenta-sub cuenta-sub-izq">
+                    Se borran tus datos y tu dirección. No se puede deshacer.</p>
+                <p class="carrito-aviso cuenta-aviso" th:if="${errorEliminar}" th:text="${errorEliminar}">Error</p>
+                <form th:action="@{/mi-cuenta/eliminar}" method="post" class="cuenta-form"
+                    onsubmit="return confirm('¿Seguro que querés eliminar tu cuenta? No se puede deshacer.');">
+                    <div class="cuenta-campo">
+                        <label for="contraseniaEliminar">Tu contraseña, para confirmar</label>
+                        <input type="password" id="contraseniaEliminar" name="contrasenia"
+                            autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="boton boton-peligro">Eliminar mi cuenta</button>
+                </form>
+            </section>
+
             <form th:action="@{/salir}" method="post" class="cuenta-links">
                 <button type="submit" class="boton boton-sec">Cerrar sesión</button>
             </form>

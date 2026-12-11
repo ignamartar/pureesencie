@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Recuperar contraseña - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta">
+            <h1 class="titulo-seccion">Recuperar contraseña</h1>
+            <p class="cuenta-sub">Te mandamos un link para elegir una nueva</p>
+
+            <p class="pedido-ok cuenta-aviso" th:if="${enviado}">
+                ✓ Si hay una cuenta con ese mail, te llegó un link. Revisá tu bandeja (y el spam).</p>
+            <p class="carrito-aviso cuenta-aviso" th:if="${param.vencido}">
+                El link no es válido o ya venció. Pedí uno nuevo.</p>
+
+            <form th:action="@{/recuperar}" method="post" class="cuenta-form cuenta-form-ancho">
+                <div class="cuenta-campo">
+                    <label for="email">Mail</label>
+                    <input type="email" id="email" name="email" autocomplete="email" required autofocus>
+                </div>
+                <button type="submit" class="boton">Enviar link</button>
+            </form>
+
+            <p class="cuenta-links"><a th:href="@{/ingresar}">Volver a ingresar</a></p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

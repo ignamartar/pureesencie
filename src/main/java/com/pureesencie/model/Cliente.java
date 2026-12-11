@@ -32,6 +32,11 @@ public class Cliente {
 
     private LocalDateTime verificacionExpiraEn;
 
+    @Column(length = 64, unique = true)
+    private String recuperacionHash;
+
+    private LocalDateTime recuperacionExpiraEn;
+
     @Column(nullable = false)
     private LocalDateTime fechaRegistro;
 
@@ -108,6 +113,25 @@ public class Cliente {
 
     public void cambiarContrasenia(String contraseniaHash) {
         this.contrasenia = contraseniaHash;
+    }
+
+    public void nuevaRecuperacion(String hash, LocalDateTime expiraEn) {
+        this.recuperacionHash = hash;
+        this.recuperacionExpiraEn = expiraEn;
+    }
+
+    public boolean recuperacionVigente() {
+        return recuperacionExpiraEn != null && recuperacionExpiraEn.isAfter(LocalDateTime.now());
+    }
+
+    /**
+     * Usó el link del mail: nueva contraseña y, de paso, el mail queda confirmado
+     */
+    public void restablecerContrasenia(String contraseniaHash) {
+        this.contrasenia = contraseniaHash;
+        this.recuperacionHash = null;
+        this.recuperacionExpiraEn = null;
+        marcarVerificado();
     }
 
     public boolean tieneDireccion() {

@@ -1351,3 +1351,25 @@ main {
         width: 100%;
     }
 }
+
+/* En Ingresar, Registro, Recuperar y Restablecer: botón a todo el ancho */
+.cuenta-form-ancho .boton {
+    width: 100%;
+}
+
+.cuenta-peligro {
+    border-color: #f2c4c4;
+}
+
+.cuenta-peligro h2 {
+    color: #c62828;
+}
+
+.boton-peligro {
+    background: #c62828;
+    border-color: #c62828;
+}
+
+.boton-peligro:hover {
+    background: #a51f1f;
+}

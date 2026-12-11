@@ -14,6 +14,10 @@
             <!-- ===== Avisos ===== -->
             <p class="pedido-ok cuenta-aviso" th:if="${param.verificada}">✓ ¡Listo! Tu mail está confirmado. Ya podés
                 ingresar.</p>
+            <p class="pedido-ok cuenta-aviso" th:if="${param.restablecida}">✓ Tu contraseña se cambió. Ya podés
+                ingresar.</p>
+            <p class="pedido-ok cuenta-aviso" th:if="${param.cuentaEliminada}">Tu cuenta se eliminó. ¡Gracias por haber
+                sido parte!</p>
             <p class="pedido-ok cuenta-aviso" th:if="${param.reenviado}">
                 Si hay una cuenta pendiente con ese mail, te mandamos un link nuevo. Revisá tu bandeja (y el spam).</p>
             <p class="carrito-aviso cuenta-aviso" th:if="${param.error}">El mail o la contraseña no son correctos.</p>
@@ -41,6 +45,8 @@
                 </div>
                 <button type="submit" class="boton">Ingresar</button>
             </form>
+
+            <p class="cuenta-links"><a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
 
             <p class="cuenta-links">¿No tenés cuenta? <a th:href="@{/registro}">Creá una</a></p>
         </div>

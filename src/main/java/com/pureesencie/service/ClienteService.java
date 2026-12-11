@@ -3,6 +3,7 @@ package com.pureesencie.service;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Locale;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -24,6 +25,7 @@ import com.pureesencie.util.Tokens;
 public class ClienteService {
 
     private static final Duration VIGENCIA_VERIFICACION = Duration.ofHours(24);
+    private static final Duration VIGENCIA_RECUPERACION = Duration.ofHours(1);
 
     private final ClienteRepository clienteRepository;
     private final PasswordEncoder passwordEncoder;
@@ -123,5 +125,58 @@ public class ClienteService {
         emailService.enviarHtml(cliente.getEmail(),
                 "Confirmá tu cuenta · Pure Esencie",
                 plantillas.process("mail/verificar-cuenta", contexto));
+    }
+
+    // ===== Olvidé mi contraseña =====
+
+    public void enviarRecuperacion(String email) {
+        if (email == null || email.isBlank()) {
+            return;
+        }
+        clienteRepository.findByEmail(email.trim().toLowerCase()).ifPresent(cliente -> {
+            String token = Tokens.generar();
+            cliente.nuevaRecuperacion(Tokens.hashear(token), LocalDateTime.now().plus(VIGENCIA_RECUPERACION));
+
+            Context contexto = new Context(Locale.of("es", "UY"));
+            contexto.setVariable("nombre", cliente.getNombre());
+            contexto.setVariable("link", urlBase + "/restablecer?token=" + token);
+
+            emailService.enviarHtml(cliente.getEmail(),
+                    "Restablecer tu contraseña · Pure Esencie",
+                    plantillas.process("mail/restablecer-cliente", contexto));
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public boolean recuperacionValida(String token) {
+        return buscarPorRecuperacion(token).isPresent();
+    }
+
+    /** Devuelve false si el link no es válido o venció */
+    public boolean restablecer(String token, String nueva) {
+        return buscarPorRecuperacion(token)
+                .map(cliente -> {
+                    cliente.restablecerContrasenia(passwordEncoder.encode(nueva));
+                    return true;
+                })
+                .orElse(false);
+    }
+
+    private Optional<Cliente> buscarPorRecuperacion(String token) {
+        if (token == null || token.isBlank()) {
+            return Optional.empty();
+        }
+        return clienteRepository.findByRecuperacionHash(Tokens.hashear(token))
+                .filter(Cliente::recuperacionVigente);
+    }
+
+    // ===== Borrar cuenta =====
+
+    public void eliminarCuenta(String email, String contrasenia) {
+        Cliente cliente = buscarPorEmail(email);
+        if (contrasenia == null || !passwordEncoder.matches(contrasenia, cliente.getContrasenia())) {
+            throw new OperacionNoPermitidaException("La contraseña no es correcta");
+        }
+        clienteRepository.delete(cliente);
     }
 }
