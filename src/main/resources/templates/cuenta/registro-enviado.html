@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Revisá tu mail - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta" style="text-align:center">
+            <h1 class="titulo-seccion">Revisá tu mail</h1>
+            <p>Te mandamos un link a <strong th:text="${email}">mail</strong> para confirmar tu cuenta.</p>
+            <p class="cuenta-sub" style="margin-top:12px">El link vence en 24 horas. Si no lo ves, buscá en spam o
+                promociones.</p>
+            <p class="cuenta-links"><a th:href="@{/catalogo}">Seguir mirando perfumes</a></p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

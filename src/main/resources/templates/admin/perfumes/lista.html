@@ -30,7 +30,7 @@
             <p class="vacio" th:if="${#lists.isEmpty(perfumes)}">No se encontraron perfumes.</p>
 
             <div class="tabla-contenedor" th:unless="${#lists.isEmpty(perfumes)}">
-                <table class="tabla" th:unless="${#lists.isEmpty(perfumes)}">
+                <table class="tabla tabla-tarjetas" th:unless="${#lists.isEmpty(perfumes)}">
                     <thead>
                         <tr>
                             <th>Perfume</th>
@@ -43,10 +43,11 @@
                     </thead>
                     <tbody>
                         <tr th:each="perfume : ${perfumes}">
-                            <td th:text="${perfume.nombre}">Nombre</td>
-                            <td th:text="${perfume.marca.nombre}">Marca</td>
-                            <td class="numero" th:text="${perfume.presentaciones.size()}">0</td>
-                            <td>
+                            <td data-etiqueta="Perfume" th:text="${perfume.nombre}">Nombre</td>
+                            <td data-etiqueta="Marca" th:text="${perfume.marca.nombre}">Marca</td>
+                            <td data-etiqueta="Presentaciones" class="numero"
+                                th:text="${perfume.presentaciones.size()}">0</td>
+                            <td data-etiqueta="Estado">
                                 <form th:action="@{/admin/perfumes/{id}/cambiar-visibilidad(id=${perfume.id})}"
                                     method="post" class="inline">
                                     <button type="submit" class="badge"
@@ -55,7 +56,7 @@
                                         th:title="${perfume.activo} ? 'Tocar para ocultar' : 'Tocar para mostrar'">Visible</button>
                                 </form>
                             </td>
-                            <td>
+                            <td data-etiqueta="Destacado">
                                 <form th:action="@{/admin/perfumes/{id}/cambiar-destacado(id=${perfume.id})}"
                                     method="post" class="inline">
                                     <button type="submit" class="btn btn-sec btn-chico"

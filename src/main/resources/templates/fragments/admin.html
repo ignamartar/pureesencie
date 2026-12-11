@@ -52,7 +52,7 @@
             <div class="admin-nav-pie">
                 <a th:href="@{/admin/cuenta}" th:classappend="${activo == 'cuenta'} ? 'activo'">Mi cuenta</a>
                 <a th:href="@{/}" target="_blank" rel="noopener">Ver tienda ↗</a>
-                <form th:action="@{/logout}" method="post">
+                <form th:action="@{/admin/logout}" method="post">
                     <button type="submit" class="admin-salir">Cerrar sesión</button>
                 </form>
             </div>

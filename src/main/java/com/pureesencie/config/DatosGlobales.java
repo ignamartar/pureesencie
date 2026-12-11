@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 import com.pureesencie.model.ConfiguracionTienda;
 import com.pureesencie.service.Carrito;
+import com.pureesencie.service.ClienteUserDetails;
 import com.pureesencie.service.ConfiguracionService;
 import com.pureesencie.service.PedidoService;
 
@@ -40,9 +41,16 @@ public class DatosGlobales {
 
     @ModelAttribute("pedidosPorAtender")
     public long pedidosPorAtender(Authentication authentication) {
-        if (authentication == null) {
-            return 0;
+        boolean esAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(rol -> rol.getAuthority().equals("ROLE_ADMIN"));
+        return esAdmin ? pedidoService.contarPorAtender() : 0;
+    }
+
+    @ModelAttribute("clienteNombre")
+    public String clienteNombre(Authentication authentication) {
+        if (authentication != null && authentication.getPrincipal() instanceof ClienteUserDetails cliente) {
+            return cliente.getNombre();
         }
-        return pedidoService.contarPorAtender();
+        return null;
     }
 }

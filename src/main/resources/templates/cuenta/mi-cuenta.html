@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Mi cuenta - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta">
+            <h1 class="titulo-seccion" th:text="'Hola, ' + ${clienteNombre}">Hola</h1>
+            <p class="cuenta-sub" th:text="${email}">mail</p>
+
+            <div class="pedido-bloque">
+                <p>Pronto vas a poder ver acá tus datos, tu dirección y tus compras.</p>
+            </div>
+
+            <form th:action="@{/salir}" method="post" class="cuenta-links">
+                <button type="submit" class="boton boton-sec">Cerrar sesión</button>
+            </form>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

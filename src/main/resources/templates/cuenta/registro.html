@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Crear cuenta - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta">
+            <h1 class="titulo-seccion">Crear cuenta</h1>
+            <p class="cuenta-sub">Guardá tus datos y seguí tus pedidos</p>
+
+            <form th:action="@{/registro}" th:object="${registroForm}" method="post" class="cuenta-form" novalidate>
+                <p class="carrito-aviso" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}">
+                    Error</p>
+
+                <div class="cuenta-campo">
+                    <label for="nombre">Nombre</label>
+                    <input type="text" th:field="*{nombre}" autocomplete="given-name">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" th:field="*{apellido}" autocomplete="family-name">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('apellido')}"
+                        th:errors="*{apellido}">Error</span>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="email">Mail</label>
+                    <input type="email" th:field="*{email}" autocomplete="email">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</span>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="contrasenia">Contraseña <small>(mínimo 8 caracteres)</small></label>
+                    <input type="password" th:field="*{contrasenia}" autocomplete="new-password">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('contrasenia')}"
+                        th:errors="*{contrasenia}">Error</span>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="repetirContrasenia">Repetí la contraseña</label>
+                    <input type="password" th:field="*{repetirContrasenia}" autocomplete="new-password">
+                    <span class="cuenta-error" th:if="${#fields.hasErrors('repetirContrasenia')}"
+                        th:errors="*{repetirContrasenia}">Error</span>
+                </div>
+
+                <button type="submit" class="boton">Crear cuenta</button>
+            </form>
+
+            <p class="cuenta-links">¿Ya tenés cuenta? <a th:href="@{/ingresar}">Ingresá</a></p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

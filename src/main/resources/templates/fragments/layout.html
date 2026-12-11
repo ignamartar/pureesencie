@@ -21,6 +21,16 @@
             </a>
 
             <div class="header-acciones">
+                <a th:href="${clienteNombre != null} ? @{/mi-cuenta} : @{/ingresar}" class="header-cuenta"
+                    th:aria-label="${clienteNombre != null} ? 'Mi cuenta' : 'Ingresar'">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
+                    </svg>
+                    <span class="header-cuenta-texto"
+                        th:text="${clienteNombre != null} ? 'Hola, ' + ${clienteNombre} : 'Ingresar'">Ingresar</span>
+                </a>
+
                 <a th:href="@{/carrito}" class="header-carrito"
                     th:aria-label="${cantidadCarrito > 0} ? 'Carrito, ' + ${cantidadCarrito} + ' productos' : 'Carrito vacío'">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">

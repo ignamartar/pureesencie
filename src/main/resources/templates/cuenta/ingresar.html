@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Ingresar - Pure Esencie')}"></head>
+
+<body>
+    <header th:replace="~{fragments/layout :: header}"></header>
+
+    <main>
+        <div class="contenedor cuenta">
+            <h1 class="titulo-seccion">Ingresar</h1>
+            <p class="cuenta-sub">Accedé a tu cuenta de Pure Esencie</p>
+
+            <!-- ===== Avisos ===== -->
+            <p class="pedido-ok cuenta-aviso" th:if="${param.verificada}">✓ ¡Listo! Tu mail está confirmado. Ya podés
+                ingresar.</p>
+            <p class="pedido-ok cuenta-aviso" th:if="${param.reenviado}">
+                Si hay una cuenta pendiente con ese mail, te mandamos un link nuevo. Revisá tu bandeja (y el spam).</p>
+            <p class="carrito-aviso cuenta-aviso" th:if="${param.error}">El mail o la contraseña no son correctos.</p>
+
+            <div class="cuenta-aviso" th:if="${param.sinVerificar} or ${param.linkVencido}">
+                <p class="carrito-aviso" th:if="${param.sinVerificar}">Todavía no confirmaste tu mail. Revisá tu bandeja
+                    o pedí un link nuevo:</p>
+                <p class="carrito-aviso" th:if="${param.linkVencido}">El link no es válido o ya venció. Pedí uno nuevo:
+                </p>
+                <form th:action="@{/reenviar-verificacion}" method="post" class="cuenta-form cuenta-reenviar">
+                    <input type="email" name="email" placeholder="Tu mail" required aria-label="Tu mail">
+                    <button type="submit" class="boton boton-sec">Reenviar link</button>
+                </form>
+            </div>
+
+            <!-- ===== Formulario ===== -->
+            <form th:action="@{/ingresar}" method="post" class="cuenta-form">
+                <div class="cuenta-campo">
+                    <label for="username">Mail</label>
+                    <input type="email" id="username" name="username" autocomplete="email" required autofocus>
+                </div>
+                <div class="cuenta-campo">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="boton">Ingresar</button>
+            </form>
+
+            <p class="cuenta-links">¿No tenés cuenta? <a th:href="@{/registro}">Creá una</a></p>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+
+</html>

@@ -27,7 +27,7 @@
             </form>
             <p class="vacio" th:if="${#lists.isEmpty(pedidos)}">No hay pedidos que coincidan.</p>
             <div class="tabla-contenedor" th:unless="${#lists.isEmpty(pedidos)}">
-                <table class="tabla">
+                <table class="tabla tabla-tarjetas">
                     <thead>
                         <tr>
                             <th>N.º</th>
@@ -42,14 +42,16 @@
                     </thead>
                     <tbody>
                         <tr th:each="p : ${pedidos}">
-                            <td th:text="'#' + ${p.id}">#1</td>
-                            <td th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">01/12 10:00</td>
-                            <td th:text="${p.nombre} + ' ' + ${p.apellido}">Cliente</td>
-                            <td th:text="${p.esEnvio()} ? 'Envío' : 'Retiro'">Retiro</td>
-                            <td th:text="${p.pagaEnEfectivo()} ? 'Efectivo' : 'Transferencia'">Transferencia</td>
-                            <td class="numero"
+                            <td data-etiqueta="N.º" th:text="'#' + ${p.id}">#1</td>
+                            <td data-etiqueta="Fecha" th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">01/12 10:00
+                            </td>
+                            <td data-etiqueta="Cliente" th:text="${p.nombre} + ' ' + ${p.apellido}">Cliente</td>
+                            <td data-etiqueta="Entrega" th:text="${p.esEnvio()} ? 'Envío' : 'Retiro'">Retiro</td>
+                            <td data-etiqueta="Pago" th:text="${p.pagaEnEfectivo()} ? 'Efectivo' : 'Transferencia'">
+                                Transferencia</td>
+                            <td data-etiqueta="Total" class="numero"
                                 th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
-                            <td>
+                            <td data-etiqueta="Estado">
                                 <span class="badge"
                                     th:classappend="'estado-' + ${#strings.toLowerCase(p.estado.name())}"
                                     th:text="${p.estado.etiqueta}">Estado</span>

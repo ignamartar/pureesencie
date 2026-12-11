@@ -1202,3 +1202,99 @@ main {
         transition: none;
     }
 }
+
+/* ===== Header: cuenta ===== */
+.header-cuenta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.header-cuenta svg {
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 760px) {
+    .header-cuenta-texto {
+        display: none;
+    }
+}
+
+/* ===== Cuenta del cliente ===== */
+.cuenta {
+    max-width: 440px;
+    margin: 48px auto;
+}
+
+.cuenta .titulo-seccion {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.cuenta-sub {
+    text-align: center;
+    color: #666;
+    margin-bottom: 28px;
+}
+
+.cuenta-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cuenta-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.cuenta-campo label {
+    font-size: 0.85rem;
+}
+
+.cuenta-campo input,
+.cuenta-reenviar input {
+    padding: 12px 14px;
+    border: 1px solid #d0d0d0;
+    font: inherit;
+}
+
+.cuenta-error {
+    color: #c62828;
+    font-size: 0.8rem;
+}
+
+.cuenta-form .boton {
+    width: 100%;
+}
+
+.cuenta-aviso {
+    margin-bottom: 20px;
+}
+
+.cuenta-reenviar {
+    margin-top: 12px;
+}
+
+.cuenta-links {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.cuenta-links a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.cuenta-links a:hover {
+    opacity: 0.7;
+}

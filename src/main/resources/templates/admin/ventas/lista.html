@@ -52,7 +52,7 @@
 
             <!-- ===== Listado ===== -->
             <div class="tabla-contenedor">
-                <table class="tabla" th:unless="${#lists.isEmpty(ventas)}">
+                <table class="tabla tabla-tarjetas" th:unless="${#lists.isEmpty(ventas)}">
                     <thead>
                         <tr>
                             <th>N.º</th>
@@ -68,22 +68,25 @@
                     </thead>
                     <tbody>
                         <tr th:each="v : ${ventas}">
-                            <td class="subtitulo" th:text="'#' + ${v.id}">#1</td>
-                            <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
-                            <td th:text="${v.canal.nombre}">Canal</td>
-                            <td>
-                                <div th:each="it : ${v.items}"
-                                    th:text="${it.cantidad} + '× ' + ${it.perfumeNombre} + ' ' + ${it.mililitros} + ' ml'">
-                                    1× Perfume</div>
+                            <td data-etiqueta="N.º" class="subtitulo" th:text="'#' + ${v.id}">#1</td>
+                            <td data-etiqueta="Fecha" th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy')}">01/01/2026
                             </td>
-                            <td class="numero"
+                            <td data-etiqueta="Canal" th:text="${v.canal.nombre}">Canal</td>
+                            <td data-etiqueta="Productos">
+                                <div>
+                                    <div th:each="it : ${v.items}"
+                                        th:text="${it.cantidad} + '× ' + ${it.perfumeNombre} + ' ' + ${it.mililitros} + ' ml'">
+                                        1× Perfume</div>
+                                </div>
+                            </td>
+                            <td data-etiqueta="Subtotal" class="numero"
                                 th:text="'$ ' + ${#numbers.formatDecimal(v.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
-                            <td class="numero"
+                            <td data-etiqueta="Comisión" class="numero"
                                 th:text="'$ ' + ${#numbers.formatDecimal(v.comision, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
-                            <td class="numero"><strong
+                            <td data-etiqueta="Total" class="numero"><strong
                                     th:text="'$ ' + ${#numbers.formatDecimal(v.total, 1, 'POINT', 0, 'COMMA')}">$
                                     0</strong></td>
-                            <td class="subtitulo" th:text="${v.nota}">Nota</td>
+                            <td data-etiqueta="Nota" class="subtitulo" th:text="${v.nota}">Nota</td>
                             <td>
                                 <form th:action="@{/admin/ventas/{id}/eliminar(id=${v.id})}" method="post"
                                     class="inline" onsubmit="return confirm('¿Eliminar esta venta?');">
