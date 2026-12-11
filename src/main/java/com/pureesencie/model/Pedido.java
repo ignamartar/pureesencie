@@ -1,8 +1,18 @@
 package com.pureesencie.model;
 
+import static com.pureesencie.model.EstadoPedido.CANCELADO;
+import static com.pureesencie.model.EstadoPedido.ENTREGADO;
+import static com.pureesencie.model.EstadoPedido.ENVIADO;
+import static com.pureesencie.model.EstadoPedido.EN_PREPARACION;
+import static com.pureesencie.model.EstadoPedido.LISTO_PARA_RETIRAR;
+import static com.pureesencie.model.EstadoPedido.PAGADO;
+import static com.pureesencie.model.EstadoPedido.PAGO_INFORMADO;
+import static com.pureesencie.model.EstadoPedido.PENDIENTE_PAGO;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -175,6 +185,51 @@ public class Pedido {
         this.comprobante = archivoComprobante;
         this.comprobanteFecha = LocalDateTime.now();
         this.estado = EstadoPedido.PAGO_INFORMADO;
+    }
+
+    public List<EstadoPedido> siguientesEstados() {
+        return switch (estado) {
+            case PENDIENTE_PAGO -> pagaEnEfectivo()
+                    ? List.of(EN_PREPARACION, CANCELADO)
+                    : List.of(PAGADO, CANCELADO);
+            case PAGO_INFORMADO -> List.of(PAGADO, PENDIENTE_PAGO, CANCELADO);
+            case PAGADO -> List.of(EN_PREPARACION, CANCELADO);
+            case EN_PREPARACION -> List.of(esEnvio() ? ENVIADO : LISTO_PARA_RETIRAR, CANCELADO);
+            case LISTO_PARA_RETIRAR, ENVIADO -> List.of(ENTREGADO);
+            case ENTREGADO, CANCELADO -> List.of();
+        };
+    }
+
+    public List<EstadoPedido> estadosPosibles() {
+        return Arrays.stream(EstadoPedido.values())
+                .filter(e -> e != estado)
+                .filter(e -> e != PAGO_INFORMADO || (!pagaEnEfectivo() && comprobante != null))
+                .filter(e -> e != ENVIADO || esEnvio())
+                .filter(e -> e != LISTO_PARA_RETIRAR || !esEnvio())
+                .toList();
+    }
+
+    public EstadoPedido estadoSugerido() {
+        List<EstadoPedido> siguientes = siguientesEstados();
+        return siguientes.isEmpty() ? null : siguientes.get(0);
+    }
+
+    public void cambiarEstado(EstadoPedido nuevo) {
+        if (!estadosPosibles().contains(nuevo)) {
+            throw new OperacionNoPermitidaException(
+                    "No se puede pasar de \"" + estado.getEtiqueta() + "\" a \"" + nuevo.getEtiqueta() + "\"");
+        }
+        this.estado = nuevo;
+    }
+
+    public String getWhatsappLink() {
+        String digitos = telefono.replaceAll("\\D", "");
+        if (digitos.startsWith("0")) {
+            digitos = "598" + digitos.substring(1);
+        } else if (!digitos.startsWith("598")) {
+            digitos = "598" + digitos;
+        }
+        return "https://wa.me/" + digitos;
     }
 
     public String getNombreComprobante() {

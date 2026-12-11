@@ -30,6 +30,11 @@
             <a th:href="@{/admin/notas}" th:classappend="${activo == 'notas'} ? 'activo'">Notas olfativas</a>
 
             <p class="admin-nav-grupo">Ventas</p>
+            <a th:href="@{/admin/pedidos}" th:classappend="${activo == 'pedidos'} ? 'activo'">
+                Pedidos web
+                <span class="nav-contador" th:if="${pedidosPorAtender > 0}" th:text="${pedidosPorAtender}">2</span>
+            </a>
+
             <a th:href="@{/admin/ventas}" th:classappend="${activo == 'ventas'} ? 'activo'">Ventas</a>
             <a th:href="@{/admin/gastos}" th:classappend="${activo == 'gastos'} ? 'activo'">Gastos</a>
             <a th:href="@{/admin/finanzas}" th:classappend="${activo == 'finanzas'} ? 'activo'">Finanzas</a>

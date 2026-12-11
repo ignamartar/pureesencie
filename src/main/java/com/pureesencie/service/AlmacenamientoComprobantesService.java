@@ -57,4 +57,13 @@ public class AlmacenamientoComprobantesService {
     public Path ruta(String nombre) {
         return directorio.resolve(nombre).normalize();
     }
+
+    public String tipo(String nombre) {
+        return TIPOS_PERMITIDOS.entrySet().stream()
+                .filter(tipo -> nombre.endsWith(tipo.getValue()))
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElse("application/octet-stream");
+    }
+
 }

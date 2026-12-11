@@ -358,6 +358,97 @@ button.badge {
     color: var(--gris);
 }
 
+.badge-grande {
+    padding: 6px 14px;
+    font-size: 0.85rem;
+}
+
+/* Estados de pedidos */
+.estado-pendiente_pago {
+    background: #eeeeee;
+    color: var(--gris);
+}
+
+.estado-pago_informado {
+    background: #fff4d6;
+    color: #8a5a00;
+}
+
+.estado-pagado,
+.estado-en_preparacion {
+    background: #e3f0fd;
+    color: #1d5fa8;
+}
+
+.estado-listo_para_retirar,
+.estado-enviado {
+    background: #ede7fb;
+    color: #5b3aa6;
+}
+
+.estado-entregado {
+    background: var(--exito-fondo);
+    color: var(--exito);
+}
+
+.estado-cancelado {
+    background: var(--error-fondo);
+    color: var(--error);
+}
+
+.barra-pedidos,
+.cambiar-estado {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.barra-pedidos input[type="search"] {
+    flex: 1 1 280px;
+}
+
+.barra-pedidos input[type="search"],
+.barra-pedidos select,
+.cambiar-estado select {
+    padding: 8px 12px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+    background: var(--blanco);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+.cambiar-estado {
+    margin-bottom: 0;
+}
+
+.cambiar-estado select {
+    min-width: 260px;
+}
+
+.nav-contador {
+    display: inline-block;
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--blanco);
+    color: var(--negro);
+    font-size: 0.7rem;
+    line-height: 18px;
+    text-align: center;
+}
+
+.nota-cliente {
+    background: #fffbeb;
+    border-color: #f5e3a3;
+}
+
+.panel p+p {
+    margin-top: 4px;
+}
+
 /* ===== Formularios ===== */
 .form-grilla {
     display: grid;

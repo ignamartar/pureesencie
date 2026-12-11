@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Pedido #' + ${pedido.id})}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('pedidos')}"></aside>
+        <main class="admin-main">
+            <a th:href="@{/admin/pedidos}" class="volver">← Pedidos</a>
+            <div class="admin-encabezado">
+                <div>
+                    <h1 th:text="'Pedido #' + ${pedido.id}">Pedido</h1>
+                    <p class="subtitulo" th:text="${#temporals.format(pedido.fecha, 'dd/MM/yyyy HH:mm')} + ' · ' +
+${pedido.medioPago.etiqueta}">Fecha</p>
+                </div>
+                <span class="badge badge-grande"
+                    th:classappend="'estado-' + ${#strings.toLowerCase(pedido.estado.name())}"
+                    th:text="${pedido.estado.etiqueta}">Estado</span>
+            </div>
+            <!-- ===== Cambiar estado ===== -->
+            <section class="panel">
+                <h2>Cambiar estado</h2>
+                <form th:action="@{/admin/pedidos/{id}/estado(id=${pedido.id})}" method="post" class="cambiar-estado"
+                    onsubmit="return confirm('¿Cambiar el estado del pedido?');">
+                    <select name="estado" required>
+                        <option value="" disabled th:selected="${pedido.estadoSugerido() == null}">Elegí un estado
+                        </option>
+                        <option th:each="e : ${pedido.estadosPosibles()}" th:value="${e}"
+                            th:selected="${e == pedido.estadoSugerido()}"
+                            th:text="${e.name() == 'PENDIENTE_PAGO' and pedido.pagoInformado()} ? 'Pendiente de pago (rechazar comprobante)' : ${e.etiqueta}">
+                            Estado</option>
+                    </select>
+                    <button type="submit" class="btn">Cambiar estado</button>
+                </form>
+                <p class="subtitulo" style="margin-top:12px; font-size:0.8rem">
+                    Viene marcado el siguiente paso. El cliente recibe un mail al avanzar a Pagado, Listo para retirar,
+                    Enviado o Cancelado, y si se rechaza el comprobante. Si volvés a un estado anterior para corregir,
+                    no se avisa.
+                </p>
+            </section>
+            <div class="grilla-paneles">
+                <!-- ===== Cliente ===== -->
+                <section class="panel">
+                    <h2>Cliente</h2>
+                    <p><strong th:text="${pedido.nombre} + ' ' + ${pedido.apellido}">Cliente</strong></p>
+                    <p><a th:href="'mailto:' + ${pedido.email}" th:text="${pedido.email}">mail</a></p>
+                    <p>
+                        <span th:text="${pedido.telefono}">teléfono</span> ·
+                        <a th:href="${pedido.whatsappLink}" target="_blank" rel="noopener">WhatsApp ↗</a>
+                    </p>
+                </section>
+                <!-- ===== Entrega ===== -->
+                <section class="panel">
+                    <h2>Entrega</h2>
+                    <p th:text="${pedido.entrega.etiqueta}">Retiro</p>
+                    <p th:if="${pedido.esEnvio()}" th:text="${pedido.direccion}">Dirección</p>
+                    <p class="subtitulo" th:if="${pedido.indicaciones != null}" th:text="${pedido.indicaciones}">
+                        Indicaciones</p>
+                </section>
+                <!-- ===== Pago ===== -->
+                <section class="panel">
+                    <h2>Pago</h2>
+                    <p th:text="${pedido.medioPago.etiqueta}">Transferencia</p>
+                    <th:block th:if="${pedido.comprobante != null}">
+                        <p class="subtitulo" th:text="'Comprobante subido el ' + ${#temporals.format(pedido.comprobanteFecha, 'dd/MM
+HH:mm')}">Comprobante</p>
+                        <p><a th:href="@{/admin/pedidos/{id}/comprobante(id=${pedido.id})}" target="_blank"
+                                class="btn btn-sec btn-chico">Ver comprobante ↗</a></p>
+                    </th:block>
+                    <p class="subtitulo" th:if="${pedido.comprobante == null and !pedido.pagaEnEfectivo()}">
+                        Todavía no subió el comprobante.</p>
+                </section>
+            </div>
+            <!-- ===== Nota del cliente ===== -->
+            <section class="panel nota-cliente" th:if="${pedido.notaCliente != null}">
+                <h2>Nota del cliente</h2>
+                <p th:text="${pedido.notaCliente}">Nota</p>
+            </section>
+            <!-- ===== Productos ===== -->
+            <section class="panel">
+                <h2>Productos</h2>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th class="numero">Cant.</th>
+                            <th class="numero">Precio</th>
+                            <th class="numero">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${pedido.items}">
+                            <td>
+                                <span th:text="${item.perfumeNombre}">Perfume</span>
+                                <span class="subtitulo" th:text="' · ' + ${item.marcaNombre} + ' · ' + (${item.esDecant()} ? 'Decant ' :
+'Original ') + ${item.mililitros} + ' ml'">detalle</span>
+                            </td>
+                            <td class="numero" th:text="${item.cantidad}">1</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(item.precioUnitario, 1, 'POINT', 0, 'COMMA')}"
+                                0</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(item.subtotal, 1, 'POINT', 0, 'COMMA')}">$ 0</
+                                    </tr>
+                        <tr th:if="${pedido.esEnvio()}">
+                            <td colspan="3">Envío</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(pedido.costoEnvio, 1, 'POINT', 0, 'COMMA')}">$
+                                0</td>
+                        </tr>
+                        <tr>
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td class="numero"><strong
+                                    th:text="'$ ' + ${#numbers.formatDecimal(pedido.total, 1, 'POINT', 0, 'COMMA')}">$
+                                    0</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

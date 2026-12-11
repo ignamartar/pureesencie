@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/admin :: head('Pedidos web')}"></head>
+
+<body>
+    <div class="admin-layout">
+        <aside th:replace="~{fragments/admin :: sidebar('pedidos')}"></aside>
+        <main class="admin-main">
+            <div class="admin-encabezado">
+                <div>
+                    <h1>Pedidos web</h1>
+                    <p class="subtitulo"
+                        th:text="${pedidos.size()} + (${pedidos.size() == 1} ? ' pedido' : ' pedidos')">0 pedidos</p>
+                </div>
+            </div>
+            <form th:action="@{/admin/pedidos}" method="get" class="barra-pedidos">
+                <input type="search" name="q" th:value="${q}" placeholder="Buscar por nombre, mail o N.º de pedido">
+                <select name="estado" onchange="this.form.submit()">
+                    <option value="">Todos los estados</option>
+                    <option th:each="e : ${estados}" th:value="${e}" th:text="${e.etiqueta}"
+                        th:selected="${e == estadoFiltro}">Estado</option>
+                </select>
+                <button type="submit" class="btn">Buscar</button>
+                <a th:if="${!#strings.isEmpty(q) or estadoFiltro != null}" th:href="@{/admin/pedidos}"
+                    class="btn btn-sec">Limpiar</a>
+            </form>
+            <p class="vacio" th:if="${#lists.isEmpty(pedidos)}">No hay pedidos que coincidan.</p>
+            <div class="tabla-contenedor" th:unless="${#lists.isEmpty(pedidos)}">
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>N.º</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Entrega</th>
+                            <th>Pago</th>
+                            <th class="numero">Total</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${pedidos}">
+                            <td th:text="'#' + ${p.id}">#1</td>
+                            <td th:text="${#temporals.format(p.fecha, 'dd/MM HH:mm')}">01/12 10:00</td>
+                            <td th:text="${p.nombre} + ' ' + ${p.apellido}">Cliente</td>
+                            <td th:text="${p.esEnvio()} ? 'Envío' : 'Retiro'">Retiro</td>
+                            <td th:text="${p.pagaEnEfectivo()} ? 'Efectivo' : 'Transferencia'">Transferencia</td>
+                            <td class="numero"
+                                th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">$ 0</td>
+                            <td>
+                                <span class="badge"
+                                    th:classappend="'estado-' + ${#strings.toLowerCase(p.estado.name())}"
+                                    th:text="${p.estado.etiqueta}">Estado</span>
+                            </td>
+                            <td class="numero">
+                                <a th:href="@{/admin/pedidos/{id}(id=${p.id})}" class="btn btn-sec btn-chico">Ver</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <div th:replace="~{fragments/admin :: mensajes}"></div>
+</body>
+
+</html>

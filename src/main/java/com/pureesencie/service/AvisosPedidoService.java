@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.pureesencie.model.EstadoPedido;
 import com.pureesencie.model.Pedido;
 
 @Service
@@ -53,11 +54,44 @@ public class AvisosPedidoService {
                 pedido.getNombreComprobante());
     }
 
+    public void estadoCambiado(Pedido pedido, EstadoPedido anterior) {
+        String mensaje = mensajeParaCliente(pedido.getEstado(), anterior);
+        if (mensaje == null) {
+            return;
+        }
+        Context contexto = contexto(pedido);
+        contexto.setVariable("mensaje", mensaje);
+
+        emailService.enviarHtml(pedido.getEmail(),
+                "Tu pedido #" + pedido.getId() + ": " + pedido.getEstado().getEtiqueta(),
+                plantillas.process("mail/pedido-estado", contexto));
+    }
+
+    private String mensajeParaCliente(EstadoPedido nuevo, EstadoPedido anterior) {
+        if (nuevo == EstadoPedido.PENDIENTE_PAGO) {
+            return anterior == EstadoPedido.PAGO_INFORMADO
+                    ? "No pudimos verificar tu transferencia. "
+                            + "Revisá que el comprobante sea el correcto y volvé a subirlo desde tu pedido, o escribinos."
+                    : null;
+        }
+        if (nuevo.ordinal() < anterior.ordinal()) {
+            return null; // volvió atrás: es una corrección, no se avisa
+        }
+        return switch (nuevo) {
+            case PAGADO -> "Confirmamos tu pago. Ya estamos preparando tu pedido.";
+            case LISTO_PARA_RETIRAR -> "¡Tu pedido está listo para retirar!";
+            case ENVIADO -> "¡Tu pedido ya salió! En breve lo vas a recibir.";
+            case CANCELADO -> "Tu pedido fue cancelado. Si tenés alguna duda, escribinos.";
+            default -> null;
+        };
+    }
+
     private Context contexto(Pedido pedido) {
         Context contexto = new Context(URUGUAY);
         contexto.setVariable("pedido", pedido);
         contexto.setVariable("tienda", configuracionService.obtener());
         contexto.setVariable("link", urlBase + "/pedido/" + pedido.getCodigo());
+        contexto.setVariable("linkAdmin", urlBase + "/admin/pedidos/" + pedido.getId());
         return contexto;
     }
 
