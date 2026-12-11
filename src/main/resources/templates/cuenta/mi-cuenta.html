@@ -7,13 +7,125 @@
     <header th:replace="~{fragments/layout :: header}"></header>
 
     <main>
-        <div class="contenedor cuenta">
-            <h1 class="titulo-seccion" th:text="'Hola, ' + ${clienteNombre}">Hola</h1>
-            <p class="cuenta-sub" th:text="${email}">mail</p>
+        <div class="contenedor cuenta cuenta-ancha">
+            <h1 class="titulo-seccion" th:text="'Hola, ' + ${cliente.nombre}">Hola</h1>
+            <p class="cuenta-sub" th:text="${cliente.email}">mail</p>
 
-            <div class="pedido-bloque">
-                <p>Pronto vas a poder ver acá tus datos, tu dirección y tus compras.</p>
-            </div>
+            <p class="pedido-ok cuenta-aviso" th:if="${aviso}" th:text="'✓ ' + ${aviso}">✓ Guardado</p>
+
+            <!-- ===== Mis datos ===== -->
+            <section class="pedido-bloque cuenta-bloque">
+                <h2>Mis datos</h2>
+                <form th:action="@{/mi-cuenta/datos}" th:object="${datosForm}" method="post" class="cuenta-form"
+                    novalidate>
+                    <div class="cuenta-fila">
+                        <div class="cuenta-campo">
+                            <label for="nombre">Nombre</label>
+                            <input type="text" th:field="*{nombre}" autocomplete="given-name">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('nombre')}"
+                                th:errors="*{nombre}">Error</span>
+                        </div>
+                        <div class="cuenta-campo">
+                            <label for="apellido">Apellido</label>
+                            <input type="text" th:field="*{apellido}" autocomplete="family-name">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('apellido')}"
+                                th:errors="*{apellido}">Error</span>
+                        </div>
+                    </div>
+                    <div class="cuenta-campo">
+                        <label for="telefono">Teléfono <small>(opcional)</small></label>
+                        <input type="tel" th:field="*{telefono}" autocomplete="tel" placeholder="099 123 456">
+                        <span class="cuenta-error" th:if="${#fields.hasErrors('telefono')}"
+                            th:errors="*{telefono}">Error</span>
+                    </div>
+                    <div class="cuenta-campo">
+                        <label>Mail</label>
+                        <input type="email" th:value="${cliente.email}" disabled>
+                    </div>
+                    <button type="submit" class="boton">Guardar datos</button>
+                </form>
+            </section>
+
+            <!-- ===== Mi dirección ===== -->
+            <section class="pedido-bloque cuenta-bloque">
+                <h2>Mi dirección</h2>
+                <p class="cuenta-sub cuenta-sub-izq">La usamos para completar tus próximos envíos.</p>
+                <form th:action="@{/mi-cuenta/direccion}" th:object="${direccionForm}" method="post" class="cuenta-form"
+                    novalidate>
+                    <div class="cuenta-fila cuenta-fila-calle">
+                        <div class="cuenta-campo">
+                            <label for="calle">Calle</label>
+                            <input type="text" th:field="*{calle}" autocomplete="address-line1">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('calle')}"
+                                th:errors="*{calle}">Error</span>
+                        </div>
+                        <div class="cuenta-campo">
+                            <label for="numeroPuerta">Número</label>
+                            <input type="text" th:field="*{numeroPuerta}">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('numeroPuerta')}"
+                                th:errors="*{numeroPuerta}">Error</span>
+                        </div>
+                    </div>
+                    <div class="cuenta-campo">
+                        <label for="apartamento">Apartamento <small>(opcional)</small></label>
+                        <input type="text" th:field="*{apartamento}" autocomplete="address-line2">
+                    </div>
+                    <div class="cuenta-fila">
+                        <div class="cuenta-campo">
+                            <label for="localidad">Localidad / barrio</label>
+                            <input type="text" th:field="*{localidad}" autocomplete="address-level2">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('localidad')}"
+                                th:errors="*{localidad}">Error</span>
+                        </div>
+                        <div class="cuenta-campo">
+                            <label for="departamento">Departamento</label>
+                            <select th:field="*{departamento}">
+                                <option value="">Elegí…</option>
+                                <option th:each="d : ${departamentos}" th:value="${d}" th:text="${d}">Montevideo
+                                </option>
+                            </select>
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('departamento')}"
+                                th:errors="*{departamento}">Error</span>
+                        </div>
+                    </div>
+                    <div class="cuenta-campo">
+                        <label for="indicaciones">Indicaciones <small>(opcional)</small></label>
+                        <input type="text" th:field="*{indicaciones}" placeholder="Ej: timbre 2, portón negro">
+                        <span class="cuenta-error" th:if="${#fields.hasErrors('indicaciones')}"
+                            th:errors="*{indicaciones}">Error</span>
+                    </div>
+                    <button type="submit" class="boton">Guardar dirección</button>
+                </form>
+            </section>
+
+            <!-- ===== Contraseña ===== -->
+            <section class="pedido-bloque cuenta-bloque">
+                <h2>Cambiar contraseña</h2>
+                <form th:action="@{/mi-cuenta/contrasenia}" th:object="${contraseniaForm}" method="post"
+                    class="cuenta-form" novalidate>
+                    <div class="cuenta-campo">
+                        <label for="actual">Contraseña actual</label>
+                        <input type="password" th:field="*{actual}" autocomplete="current-password">
+                        <span class="cuenta-error" th:if="${#fields.hasErrors('actual')}"
+                            th:errors="*{actual}">Error</span>
+                    </div>
+                    <div class="cuenta-fila">
+                        <div class="cuenta-campo">
+                            <label for="nueva">Nueva contraseña</label>
+                            <input type="password" th:field="*{nueva}" autocomplete="new-password">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('nueva')}"
+                                th:errors="*{nueva}">Error</span>
+                        </div>
+                        <div class="cuenta-campo">
+                            <label for="repetir">Repetila</label>
+                            <input type="password" th:field="*{repetir}" autocomplete="new-password">
+                            <span class="cuenta-error" th:if="${#fields.hasErrors('repetir')}"
+                                th:errors="*{repetir}">Error</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="boton">Cambiar contraseña</button>
+                </form>
+            </section>
 
             <form th:action="@{/salir}" method="post" class="cuenta-links">
                 <button type="submit" class="boton boton-sec">Cerrar sesión</button>

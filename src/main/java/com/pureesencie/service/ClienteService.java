@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.pureesencie.dto.DatosClienteForm;
+import com.pureesencie.dto.DireccionForm;
 import com.pureesencie.dto.RegistroForm;
 import com.pureesencie.exception.OperacionNoPermitidaException;
 import com.pureesencie.model.Cliente;
@@ -80,6 +82,34 @@ public class ClienteService {
         clienteRepository.findByEmail(email.trim().toLowerCase())
                 .filter(cliente -> !cliente.isVerificado())
                 .ifPresent(this::enviarVerificacion);
+    }
+
+    // ===== Mi cuenta =====
+
+    @Transactional(readOnly = true)
+    public Cliente buscarPorEmail(String email) {
+        return clienteRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalStateException("No existe el cliente " + email));
+    }
+
+    public Cliente actualizarDatos(String email, DatosClienteForm form) {
+        Cliente cliente = buscarPorEmail(email);
+        cliente.actualizarDatos(form.getNombre(), form.getApellido(), form.getTelefono());
+        return cliente;
+    }
+
+    public void actualizarDireccion(String email, DireccionForm form) {
+        Cliente cliente = buscarPorEmail(email);
+        cliente.actualizarDireccion(form.getCalle(), form.getNumeroPuerta(), form.getApartamento(),
+                form.getLocalidad(), form.getDepartamento(), form.getIndicaciones());
+    }
+
+    public void cambiarContrasenia(String email, String actual, String nueva) {
+        Cliente cliente = buscarPorEmail(email);
+        if (!passwordEncoder.matches(actual, cliente.getContrasenia())) {
+            throw new OperacionNoPermitidaException("La contraseña actual no es correcta");
+        }
+        cliente.cambiarContrasenia(passwordEncoder.encode(nueva));
     }
 
     private void enviarVerificacion(Cliente cliente) {

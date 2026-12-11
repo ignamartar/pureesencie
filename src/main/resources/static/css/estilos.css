@@ -1298,3 +1298,56 @@ main {
 .cuenta-links a:hover {
     opacity: 0.7;
 }
+
+.cuenta-ancha {
+    max-width: 640px;
+}
+
+.cuenta-bloque {
+    margin-bottom: 24px;
+}
+
+.cuenta-sub-izq {
+    text-align: left;
+    margin: -8px 0 16px;
+    font-size: 0.9rem;
+}
+
+.cuenta-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.cuenta-fila-calle {
+    grid-template-columns: 3fr 1fr;
+}
+
+.cuenta-campo select {
+    padding: 12px 14px;
+    border: 1px solid #d0d0d0;
+    background: #fff;
+    font: inherit;
+}
+
+.cuenta-campo input:disabled {
+    background: #f5f5f5;
+    color: #888;
+}
+
+.cuenta-form .boton {
+    align-self: flex-start;
+    width: auto;
+}
+
+@media (max-width: 600px) {
+
+    .cuenta-fila,
+    .cuenta-fila-calle {
+        grid-template-columns: 1fr;
+    }
+
+    .cuenta-form .boton {
+        width: 100%;
+    }
+}

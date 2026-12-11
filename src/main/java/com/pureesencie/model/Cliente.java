@@ -35,6 +35,28 @@ public class Cliente {
     @Column(nullable = false)
     private LocalDateTime fechaRegistro;
 
+    @Column(length = 20)
+    private String telefono;
+
+    // ===== Dirección (opcional) =====
+    @Column(length = 120)
+    private String calle;
+
+    @Column(length = 20)
+    private String numeroPuerta;
+
+    @Column(length = 30)
+    private String apartamento;
+
+    @Column(length = 80)
+    private String localidad;
+
+    @Column(length = 40)
+    private String departamento;
+
+    @Column(length = 300)
+    private String indicaciones;
+
     protected Cliente() {
     }
 
@@ -68,7 +90,33 @@ public class Cliente {
         this.verificacionExpiraEn = null;
     }
 
-    // ===== Getters =====
+    public void actualizarDatos(String nombre, String apellido, String telefono) {
+        this.nombre = nombre.trim();
+        this.apellido = apellido.trim();
+        this.telefono = limpiar(telefono);
+    }
+
+    public void actualizarDireccion(String calle, String numeroPuerta, String apartamento,
+            String localidad, String departamento, String indicaciones) {
+        this.calle = limpiar(calle);
+        this.numeroPuerta = limpiar(numeroPuerta);
+        this.apartamento = limpiar(apartamento);
+        this.localidad = limpiar(localidad);
+        this.departamento = limpiar(departamento);
+        this.indicaciones = limpiar(indicaciones);
+    }
+
+    public void cambiarContrasenia(String contraseniaHash) {
+        this.contrasenia = contraseniaHash;
+    }
+
+    public boolean tieneDireccion() {
+        return calle != null;
+    }
+
+    private static String limpiar(String texto) {
+        return texto == null || texto.isBlank() ? null : texto.trim();
+    }
 
     public Long getId() {
         return id;
@@ -97,4 +145,33 @@ public class Cliente {
     public LocalDateTime getFechaRegistro() {
         return fechaRegistro;
     }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public String getCalle() {
+        return calle;
+    }
+
+    public String getNumeroPuerta() {
+        return numeroPuerta;
+    }
+
+    public String getApartamento() {
+        return apartamento;
+    }
+
+    public String getLocalidad() {
+        return localidad;
+    }
+
+    public String getDepartamento() {
+        return departamento;
+    }
+
+    public String getIndicaciones() {
+        return indicaciones;
+    }
+
 }

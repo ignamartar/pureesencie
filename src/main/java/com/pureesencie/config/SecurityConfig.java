@@ -16,7 +16,8 @@ import com.pureesencie.service.UsuarioDetailsService;
 @Configuration
 public class SecurityConfig {
 
-        // ===== Panel de administración =====
+        public static final String SESION_CLIENTE = "SPRING_SECURITY_CONTEXT_CLIENTE";
+
         @Bean
         @Order(1)
         public SecurityFilterChain adminFilterChain(HttpSecurity http, UsuarioDetailsService usuarios)
@@ -53,7 +54,7 @@ public class SecurityConfig {
                 http
                                 .userDetailsService(clientes)
                                 .securityContext(contexto -> contexto.securityContextRepository(
-                                                repositorioDeSesion("SPRING_SECURITY_CONTEXT_CLIENTE")))
+                                                repositorioDeSesion(SESION_CLIENTE)))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers("/mi-cuenta", "/mi-cuenta/**").hasRole("CLIENTE")
                                                 .anyRequest().permitAll())
