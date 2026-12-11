@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.pureesencie.model.Pedido;
 import com.pureesencie.model.Venta;
 
 public interface VentaRepository extends JpaRepository<Venta, Long>, JpaSpecificationExecutor<Venta> {
@@ -23,4 +24,6 @@ public interface VentaRepository extends JpaRepository<Venta, Long>, JpaSpecific
     long countByFechaBetween(LocalDate desde, LocalDate hasta);
 
     Optional<Venta> findFirstByOrderByFechaAsc();
+
+    Optional<Venta> findByPedido(Pedido pedido);
 }

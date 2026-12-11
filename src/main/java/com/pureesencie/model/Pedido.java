@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -212,6 +213,13 @@ public class Pedido {
     public EstadoPedido estadoSugerido() {
         List<EstadoPedido> siguientes = siguientesEstados();
         return siguientes.isEmpty() ? null : siguientes.get(0);
+    }
+
+    public boolean estaCobrado() {
+        if (pagaEnEfectivo()) {
+            return estado == ENTREGADO;
+        }
+        return EnumSet.of(PAGADO, EN_PREPARACION, LISTO_PARA_RETIRAR, ENVIADO, ENTREGADO).contains(estado);
     }
 
     public void cambiarEstado(EstadoPedido nuevo) {

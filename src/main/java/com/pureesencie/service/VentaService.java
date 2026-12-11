@@ -1,6 +1,8 @@
 package com.pureesencie.service;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -12,6 +14,8 @@ import com.pureesencie.dto.ItemVentaForm;
 import com.pureesencie.dto.VentaForm;
 import com.pureesencie.exception.VentaInvalidaException;
 import com.pureesencie.model.Canal;
+import com.pureesencie.model.Pedido;
+import com.pureesencie.model.PedidoItem;
 import com.pureesencie.model.Presentacion;
 import com.pureesencie.model.Venta;
 import com.pureesencie.model.VentaItem;
@@ -96,6 +100,40 @@ public class VentaService {
     }
 
     public void eliminar(Long id) {
-        ventaRepository.deleteById(id);
+        ventaRepository.findById(id).ifPresent(venta -> {
+            if (venta.getPedido() != null) {
+                throw new VentaInvalidaException("Esta venta viene del pedido web #" + venta.getPedido().getId()
+                        + ". Para quitarla, cancelá el pedido.");
+            }
+            ventaRepository.delete(venta);
+        });
+    }
+
+    // ===== Pedidos web =====
+
+    public void sincronizarConPedido(Pedido pedido) {
+        Optional<Venta> existente = ventaRepository.findByPedido(pedido);
+
+        if (pedido.estaCobrado() && existente.isEmpty()) {
+            ventaRepository.save(ventaDesde(pedido));
+        } else if (!pedido.estaCobrado() && existente.isPresent()) {
+            ventaRepository.delete(existente.get());
+        }
+    }
+
+    private Venta ventaDesde(Pedido pedido) {
+        Canal canal = canalRepository.findFirstBySistemaTrue()
+                .orElseThrow(() -> new IllegalStateException("No existe el canal de ventas de la web"));
+
+        Venta venta = new Venta();
+        venta.setFecha(LocalDate.now());
+        venta.setCanal(canal);
+        venta.setNota("Pedido web #" + pedido.getId());
+        venta.setPedido(pedido);
+
+        for (PedidoItem item : pedido.getItems()) {
+            venta.agregarItem(new VentaItem(item.getPresentacion(), item.getCantidad(), item.getPrecioUnitario()));
+        }
+        return venta;
     }
 }

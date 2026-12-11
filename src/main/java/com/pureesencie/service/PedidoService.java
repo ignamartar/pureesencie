@@ -33,18 +33,21 @@ public class PedidoService {
     private final EnvioService envioService;
     private final ConfiguracionService configuracionService;
     private final AlmacenamientoComprobantesService comprobantes;
+    private final VentaService ventaService;
 
     public PedidoService(PedidoRepository pedidoRepository,
             PresentacionRepository presentacionRepository,
             CarritoService carritoService,
             EnvioService envioService,
-            ConfiguracionService configuracionService, AlmacenamientoComprobantesService comprobantes) {
+            ConfiguracionService configuracionService, AlmacenamientoComprobantesService comprobantes,
+            VentaService ventaService) {
         this.pedidoRepository = pedidoRepository;
         this.presentacionRepository = presentacionRepository;
         this.carritoService = carritoService;
         this.envioService = envioService;
         this.configuracionService = configuracionService;
         this.comprobantes = comprobantes;
+        this.ventaService = ventaService;
     }
 
     public Pedido crear(CheckoutForm form) {
@@ -129,6 +132,7 @@ public class PedidoService {
     public Pedido cambiarEstado(Long id, EstadoPedido nuevo) {
         Pedido pedido = buscarPorId(id);
         pedido.cambiarEstado(nuevo);
+        ventaService.sincronizarConPedido(pedido);
         return pedido;
     }
 

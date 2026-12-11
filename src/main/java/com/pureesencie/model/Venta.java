@@ -31,6 +31,10 @@ public class Venta {
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<VentaItem> items = new ArrayList<>();
 
+    @OneToOne
+    @JoinColumn(name = "pedido_id", unique = true)
+    private Pedido pedido;
+
     public Venta() {
     }
 
@@ -87,5 +91,13 @@ public class Venta {
 
     public List<VentaItem> getItems() {
         return items;
+    }
+
+    public Pedido getPedido() {
+        return pedido;
+    }
+
+    public void setPedido(Pedido pedido) {
+        this.pedido = pedido;
     }
 }

@@ -91,8 +91,12 @@ public class AdminVentaController {
 
     @PostMapping("/{id}/eliminar")
     public String eliminar(@PathVariable Long id, RedirectAttributes redirect) {
-        ventaService.eliminar(id);
-        redirect.addFlashAttribute("exito", "Venta eliminada");
+        try {
+            ventaService.eliminar(id);
+            redirect.addFlashAttribute("exito", "Venta eliminada");
+        } catch (VentaInvalidaException e) {
+            redirect.addFlashAttribute("errorEliminar", e.getMessage());
+        }
         return "redirect:/admin/ventas";
     }
 }
