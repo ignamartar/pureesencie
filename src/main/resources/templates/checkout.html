@@ -19,6 +19,11 @@
                         <!-- ===== 1. Datos ===== -->
                         <fieldset class="checkout-bloque">
                             <legend>1. Tus datos</legend>
+                            <p class="checkout-cuenta" th:if="${clienteLogueado}">
+                                Completamos tus datos guardados. Revisalos antes de confirmar.</p>
+                            <p class="checkout-cuenta" th:unless="${clienteLogueado}">
+                                ¿Tenés cuenta? <a th:href="@{/ingresar}">Ingresá</a> y completamos tus datos.
+                                O seguí como invitado.</p>
                             <div class="checkout-campos dos">
                                 <div class="checkout-campo">
                                     <label for="nombre">Nombre</label>
@@ -34,7 +39,8 @@
                                 </div>
                                 <div class="checkout-campo">
                                     <label for="email">Mail</label>
-                                    <input type="email" th:field="*{email}" autocomplete="email">
+                                    <input type="email" th:field="*{email}" autocomplete="email"
+                                        th:readonly="${clienteLogueado}">
                                     <span class="error" th:if="${#fields.hasErrors('email')}"
                                         th:errors="*{email}">Error</span>
                                 </div>

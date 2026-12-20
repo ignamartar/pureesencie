@@ -13,6 +13,30 @@
 
             <p class="pedido-ok cuenta-aviso" th:if="${aviso}" th:text="'✓ ' + ${aviso}">✓ Guardado</p>
 
+            <!-- ===== Mis compras ===== -->
+            <section class="pedido-bloque cuenta-bloque">
+                <h2>Mis compras</h2>
+                <p class="cuenta-sub cuenta-sub-izq" th:if="${#lists.isEmpty(compras)}">
+                    Todavía no hiciste compras. <a th:href="@{/catalogo}">Ver catálogo</a></p>
+                <ul class="compras" th:unless="${#lists.isEmpty(compras)}">
+                    <li th:each="p : ${compras}">
+                        <a th:href="@{/pedido/{c}(c=${p.codigo})}" class="compra">
+                            <div>
+                                <strong th:text="'Pedido #' + ${p.id}">Pedido #1</strong>
+                                <span class="compra-detalle"
+                                    th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')} + ' · ' + ${#lists.size(p.items)} + (${#lists.size(p.items) == 1} ? ' producto' : ' productos')">01/12/2026
+                                    · 1 producto</span>
+                            </div>
+                            <div class="compra-derecha">
+                                <span th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">$
+                                    0</span>
+                                <span class="compra-estado" th:text="${p.estado.etiqueta}">Estado</span>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
             <!-- ===== Mis datos ===== -->
             <section class="pedido-bloque cuenta-bloque">
                 <h2>Mis datos</h2>
@@ -131,7 +155,8 @@
             <section class="pedido-bloque cuenta-bloque cuenta-peligro" id="eliminar">
                 <h2>Eliminar mi cuenta</h2>
                 <p class="cuenta-sub cuenta-sub-izq">
-                    Se borran tus datos y tu dirección. No se puede deshacer.</p>
+                    Se borran tus datos y tu dirección. Tus pedidos quedan registrados en la tienda. No se puede
+                    deshacer.</p>
                 <p class="carrito-aviso cuenta-aviso" th:if="${errorEliminar}" th:text="${errorEliminar}">Error</p>
                 <form th:action="@{/mi-cuenta/eliminar}" method="post" class="cuenta-form"
                     onsubmit="return confirm('¿Seguro que querés eliminar tu cuenta? No se puede deshacer.');">

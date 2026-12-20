@@ -14,6 +14,7 @@ import com.pureesencie.dto.ResumenCarrito;
 import com.pureesencie.exception.OperacionNoPermitidaException;
 import com.pureesencie.exception.PedidoNoEncontradoException;
 import com.pureesencie.exception.ProductoNoDisponibleException;
+import com.pureesencie.model.Cliente;
 import com.pureesencie.model.ConfiguracionTienda;
 import com.pureesencie.model.EstadoPedido;
 import com.pureesencie.model.MedioPago;
@@ -50,7 +51,7 @@ public class PedidoService {
         this.ventaService = ventaService;
     }
 
-    public Pedido crear(CheckoutForm form) {
+    public Pedido crear(CheckoutForm form, Cliente cliente) {
         ResumenCarrito carrito = carritoService.resumen();
         if (carrito.estaVacio()) {
             throw new ProductoNoDisponibleException();
@@ -58,6 +59,9 @@ public class PedidoService {
         ConfiguracionTienda tienda = configuracionService.obtener();
 
         Pedido pedido = Pedido.nuevo();
+        if (cliente != null) {
+            pedido.vincularCliente(cliente);
+        }
         pedido.setCliente(limpiar(form.getNombre()), limpiar(form.getApellido()),
                 form.getEmail().trim().toLowerCase(), limpiar(form.getTelefono()));
 
@@ -88,6 +92,11 @@ public class PedidoService {
     public Pedido buscarPorCodigo(String codigo) {
         return pedidoRepository.findByCodigo(codigo)
                 .orElseThrow(PedidoNoEncontradoException::new);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Pedido> deCliente(Cliente cliente) {
+        return pedidoRepository.findByClienteOrderByFechaDesc(cliente);
     }
 
     public Pedido informarPago(String codigo, MultipartFile archivo) {

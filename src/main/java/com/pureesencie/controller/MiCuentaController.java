@@ -24,6 +24,7 @@ import com.pureesencie.exception.OperacionNoPermitidaException;
 import com.pureesencie.model.Cliente;
 import com.pureesencie.service.ClienteService;
 import com.pureesencie.service.ClienteUserDetails;
+import com.pureesencie.service.PedidoService;
 import com.pureesencie.util.Uruguay;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,9 +37,11 @@ public class MiCuentaController {
     private static final String VISTA = "cuenta/mi-cuenta";
 
     private final ClienteService clienteService;
+    private final PedidoService pedidoService;
 
-    public MiCuentaController(ClienteService clienteService) {
+    public MiCuentaController(ClienteService clienteService, PedidoService pedidoService) {
         this.clienteService = clienteService;
+        this.pedidoService = pedidoService;
     }
 
     @GetMapping
@@ -126,6 +129,7 @@ public class MiCuentaController {
      */
     private void prepararModelo(Model model, Cliente cliente) {
         model.addAttribute("cliente", cliente);
+        model.addAttribute("compras", pedidoService.deCliente(cliente));
         model.addAttribute("departamentos", Uruguay.DEPARTAMENTOS);
         if (!model.containsAttribute("datosForm")) {
             model.addAttribute("datosForm", DatosClienteForm.desde(cliente));

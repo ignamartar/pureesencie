@@ -12,12 +12,15 @@ import org.springframework.transaction.annotation.Transactional;
 import org.thymeleaf.ITemplateEngine;
 import org.thymeleaf.context.Context;
 
+import com.pureesencie.dto.CheckoutForm;
 import com.pureesencie.dto.DatosClienteForm;
 import com.pureesencie.dto.DireccionForm;
 import com.pureesencie.dto.RegistroForm;
 import com.pureesencie.exception.OperacionNoPermitidaException;
 import com.pureesencie.model.Cliente;
+import com.pureesencie.model.TipoEntrega;
 import com.pureesencie.repository.ClienteRepository;
+import com.pureesencie.repository.PedidoRepository;
 import com.pureesencie.util.Tokens;
 
 @Service
@@ -28,17 +31,20 @@ public class ClienteService {
     private static final Duration VIGENCIA_RECUPERACION = Duration.ofHours(1);
 
     private final ClienteRepository clienteRepository;
+    private final PedidoRepository pedidoRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final ITemplateEngine plantillas;
     private final String urlBase;
 
     public ClienteService(ClienteRepository clienteRepository,
+            PedidoRepository pedidoRepository,
             PasswordEncoder passwordEncoder,
             EmailService emailService,
             ITemplateEngine plantillas,
             @Value("${app.url-base}") String urlBase) {
         this.clienteRepository = clienteRepository;
+        this.pedidoRepository = pedidoRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.plantillas = plantillas;
@@ -72,6 +78,7 @@ public class ClienteService {
                 .filter(Cliente::verificacionVigente)
                 .map(cliente -> {
                     cliente.marcarVerificado();
+                    pedidoRepository.vincularPorEmail(cliente, cliente.getEmail());
                     return true;
                 })
                 .orElse(false);
@@ -112,6 +119,17 @@ public class ClienteService {
             throw new OperacionNoPermitidaException("La contraseña actual no es correcta");
         }
         cliente.cambiarContrasenia(passwordEncoder.encode(nueva));
+    }
+
+    public void completarDesdeCompra(String email, CheckoutForm form) {
+        Cliente cliente = buscarPorEmail(email);
+        if (cliente.getTelefono() == null) {
+            cliente.actualizarDatos(cliente.getNombre(), cliente.getApellido(), form.getTelefono());
+        }
+        if (!cliente.tieneDireccion() && form.getEntrega() == TipoEntrega.ENVIO) {
+            cliente.actualizarDireccion(form.getCalle(), form.getNumeroPuerta(), form.getApartamento(),
+                    form.getLocalidad(), form.getDepartamento(), form.getIndicaciones());
+        }
     }
 
     private void enviarVerificacion(Cliente cliente) {
@@ -157,6 +175,7 @@ public class ClienteService {
         return buscarPorRecuperacion(token)
                 .map(cliente -> {
                     cliente.restablecerContrasenia(passwordEncoder.encode(nueva));
+                    pedidoRepository.vincularPorEmail(cliente, cliente.getEmail());
                     return true;
                 })
                 .orElse(false);
@@ -177,6 +196,7 @@ public class ClienteService {
         if (contrasenia == null || !passwordEncoder.matches(contrasenia, cliente.getContrasenia())) {
             throw new OperacionNoPermitidaException("La contraseña no es correcta");
         }
+        pedidoRepository.desvincularCliente(cliente);
         clienteRepository.delete(cliente);
     }
 }
