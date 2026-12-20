@@ -21,6 +21,10 @@
             <p class="pedido-ok cuenta-aviso" th:if="${param.reenviado}">
                 Si hay una cuenta pendiente con ese mail, te mandamos un link nuevo. Revisá tu bandeja (y el spam).</p>
             <p class="carrito-aviso cuenta-aviso" th:if="${param.error}">El mail o la contraseña no son correctos.</p>
+            <p class="carrito-aviso cuenta-aviso" th:if="${param.bloqueado}">
+                Demasiados intentos fallidos. Esperá 15 minutos o
+                <a th:href="@{/recuperar}">recuperá tu contraseña</a>.
+            </p>
 
             <div class="cuenta-aviso" th:if="${param.sinVerificar} or ${param.linkVencido}">
                 <p class="carrito-aviso" th:if="${param.sinVerificar}">Todavía no confirmaste tu mail. Revisá tu bandeja
@@ -35,6 +39,7 @@
 
             <!-- ===== Formulario ===== -->
             <form th:action="@{/ingresar}" method="post" class="cuenta-form">
+                <input type="hidden" name="volver" th:if="${param.volver != null}" th:value="${param.volver[0]}">
                 <div class="cuenta-campo">
                     <label for="username">Mail</label>
                     <input type="email" id="username" name="username" autocomplete="email" required autofocus>

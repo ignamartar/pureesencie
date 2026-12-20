@@ -22,7 +22,8 @@
                             <p class="checkout-cuenta" th:if="${clienteLogueado}">
                                 Completamos tus datos guardados. Revisalos antes de confirmar.</p>
                             <p class="checkout-cuenta" th:unless="${clienteLogueado}">
-                                ¿Tenés cuenta? <a th:href="@{/ingresar}">Ingresá</a> y completamos tus datos.
+                                ¿Tenés cuenta? <a th:href="@{/ingresar(volver='/checkout')}">Ingresá</a> y completamos
+                                tus datos.
                                 O seguí como invitado.</p>
                             <div class="checkout-campos dos">
                                 <div class="checkout-campo">

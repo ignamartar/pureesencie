@@ -19,6 +19,7 @@ import com.pureesencie.dto.RegistroForm;
 import com.pureesencie.exception.OperacionNoPermitidaException;
 import com.pureesencie.model.Cliente;
 import com.pureesencie.model.TipoEntrega;
+import com.pureesencie.repository.CarritoItemRepository;
 import com.pureesencie.repository.ClienteRepository;
 import com.pureesencie.repository.PedidoRepository;
 import com.pureesencie.util.Tokens;
@@ -32,6 +33,7 @@ public class ClienteService {
 
     private final ClienteRepository clienteRepository;
     private final PedidoRepository pedidoRepository;
+    private final CarritoItemRepository carritoItemRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final ITemplateEngine plantillas;
@@ -39,12 +41,14 @@ public class ClienteService {
 
     public ClienteService(ClienteRepository clienteRepository,
             PedidoRepository pedidoRepository,
+            CarritoItemRepository carritoItemRepository,
             PasswordEncoder passwordEncoder,
             EmailService emailService,
             ITemplateEngine plantillas,
             @Value("${app.url-base}") String urlBase) {
         this.clienteRepository = clienteRepository;
         this.pedidoRepository = pedidoRepository;
+        this.carritoItemRepository = carritoItemRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
         this.plantillas = plantillas;
@@ -197,6 +201,7 @@ public class ClienteService {
             throw new OperacionNoPermitidaException("La contraseña no es correcta");
         }
         pedidoRepository.desvincularCliente(cliente);
+        carritoItemRepository.borrarDeCliente(cliente);
         clienteRepository.delete(cliente);
     }
 }

@@ -17,6 +17,8 @@
             <p class="login-aviso" th:if="${param.bienvenida}">Tu cuenta está lista. Ya podés entrar.</p>
 
             <p class="errores" th:if="${param.error}">Usuario o contraseña incorrectos.</p>
+            <p class="errores" th:if="${param.bloqueado}"> Demasiados intentos fallidos. Esperá 15 minutos o recuperá tu
+                contraseña</p>
             <p class="aviso-ok" th:if="${param.logout}">Cerraste sesión correctamente.</p>
 
             <form th:action="@{/admin/login}" method="post">
